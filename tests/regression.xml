@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage"
+    xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+    <pkg:part>
+        <pkg:xmlData>
+            <w:styles>
+                <w:style w:type="paragraph" w:styleId="DavorLatin">
+                    <w:rPr>
+                        <w:rFonts w:ascii="C00L"/>
+                    </w:rPr>
+                </w:style>
+                <w:style w:type="character" w:styleId="DavorCyrillic">
+                    <w:rPr>
+                        <w:rFonts w:ascii="C00C"/>
+                    </w:rPr>
+                </w:style>
+                <w:style w:type="character" w:styleId="CycleA">
+                    <w:basedOn w:val="CycleB"/>
+                </w:style>
+                <w:style w:type="character" w:styleId="CycleB">
+                    <w:basedOn w:val="CycleA"/>
+                </w:style>
+            </w:styles>
+        </pkg:xmlData>
+    </pkg:part>
+    <pkg:part>
+        <pkg:xmlData>
+            <w:document>
+                <w:body>
+                    <!-- Paragraph-mark properties must not affect run text. -->
+                    <w:p>
+                        <w:pPr>
+                            <w:rPr><w:rFonts w:ascii="C00C"/></w:rPr>
+                        </w:pPr>
+                        <w:r><w:t>A</w:t></w:r>
+                    </w:p>
+                    <!-- A Davor font must not be hidden by an earlier, unrelated attribute. -->
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="C00C"/></w:rPr>
+                            <w:t>À</w:t>
+                        </w:r>
+                    </w:p>
+                    <!-- Non-preserved Cyrillic text normalizes pretty-printing whitespace. -->
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="C00C"/></w:rPr>
+                            <w:t>A
+   B</w:t>
+                        </w:r>
+                    </w:p>
+                    <!-- Explicitly preserved whitespace stays untouched. -->
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="C00C"/></w:rPr>
+                            <w:t xml:space="preserve">A
+   B</w:t>
+                        </w:r>
+                    </w:p>
+                    <w:p>
+                        <w:pPr><w:pStyle w:val="DavorLatin"/></w:pPr>
+                        <w:r><w:t>@</w:t></w:r>
+                    </w:p>
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rStyle w:val="DavorCyrillic"/></w:rPr>
+                            <w:t>A</w:t>
+                        </w:r>
+                    </w:p>
+                    <!-- Each Davor attribute is rewritten independently. -->
+                    <w:p>
+                        <w:r>
+                            <w:rPr>
+                                <w:rFonts w:ascii="C00C" w:hAnsi="C00L" w:eastAsia="C00ST" w:cs="C00G"/>
+                            </w:rPr>
+                            <w:t>A</w:t>
+                        </w:r>
+                    </w:p>
+                    <!-- Cyclic style inheritance must terminate without changing the text. -->
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rStyle w:val="CycleA"/></w:rPr>
+                            <w:t>A</w:t>
+                        </w:r>
+                    </w:p>
+                    <!-- Davor attributes take precedence without replacing unrelated fonts. -->
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="C00ST" w:hAnsi="Times New Roman"/></w:rPr>
+                            <w:t>A</w:t>
+                        </w:r>
+                    </w:p>
+                    <!-- Representative base and accent mappings remain intact. -->
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="C00G"/></w:rPr>
+                            <w:t>A</w:t>
+                        </w:r>
+                    </w:p>
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="C01C"/></w:rPr>
+                            <w:t>A</w:t>
+                        </w:r>
+                    </w:p>
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="C01ST"/></w:rPr>
+                            <w:t>A</w:t>
+                        </w:r>
+                    </w:p>
+                    <w:p>
+                        <w:r>
+                            <w:rPr><w:rFonts w:ascii="C01G"/></w:rPr>
+                            <w:t>a</w:t>
+                        </w:r>
+                    </w:p>
+                </w:body>
+            </w:document>
+        </pkg:xmlData>
+    </pkg:part>
+</pkg:package>
