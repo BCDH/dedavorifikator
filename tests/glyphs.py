@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Exercise the stand-alone XSLT with synthetic WordprocessingML, without private fixtures."""
+import csv
+import subprocess
+import sys
+import zipfile
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+XSL = Path(__file__).resolve().parents[1] / "dedavorifikator.xsl"
+NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+W = "{" + NS + "}"
+ET.register_namespace("w", NS)
+
+
+def run(parent, font, *values):
+    node = ET.SubElement(parent, W + "r")
+    props = ET.SubElement(node, W + "rPr")
+    if font:
+        fonts = font if isinstance(font, dict) else {"ascii": font, "hAnsi": font}
+        ET.SubElement(props, W + "rFonts", {W + k: v for k, v in fonts.items()})
+    for value in values:
+        ET.SubElement(node, W + "t").text = value
+    return node
+
+
+def text(node):
+    return "".join(t.text or "" for t in node.findall(W + "t"))
+
+
+def fonts(node):
+    return {k.split("}")[-1]: v for k, v in node.find(W + "rPr/" + W + "rFonts").attrib.items()}
+
+
+def same_tree(node):
+    return node.tag, node.attrib, node.text, [same_tree(child) for child in node]
+
+
+class GlyphTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.doc = ET.Element(W + "document")
+        self.p = ET.SubElement(ET.SubElement(self.doc, W + "body"), W + "p")
+
+    def transform(self, source=None, blocked=False, strict=False, sheet=XSL):
+        inp, out, report = (self.root / name for name in ("in.xml", "out.xml", "report.xml"))
+        ET.ElementTree(self.doc if source is None else source).write(inp, encoding="utf-8")
+        for path in (out, report):
+            if path.exists():
+                path.unlink()
+        result = subprocess.run(["saxon", f"-s:{inp}", f"-xsl:{sheet}", f"-o:{out}",
+                                 f"report-uri={report.as_uri()}", f"strict={str(strict).lower()}"],
+                                capture_output=True, text=True)
+        if blocked:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertFalse(out.exists() and out.stat().st_size)
+            return result.stderr
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.report = ET.parse(report).getroot()
+        return ET.parse(out).getroot()
+
+    def test_printed_glyphs_and_segmentation(self):
+        cases = [
+            ("C07G", "hiuw", "ἦἶὖὦ"), ("C08G", "hi", "ἧἷ"),
+            ("C11G", "iu", "ϊϋ"), ("C18G", "au", "ᾱ́ῡ́"), ("C22G", "u", "ῠ"),
+            ("C00G", "â", "ϝ"), ("C04G", "U", "Ὕ"), ("C01G", "O", "Ὀ"),
+            ("C16G", "h", "η̃"), ("C17G", "a", "α̑"),
+            ("C37C", "eo", "ệộ"), ("C37L", "eo", "ệộ"), ("C38L", "eo", "ẹ̑ọ̑"),
+            ("C34L", "e", "ė̃"), ("C51C", "e", "ẹ̄"), ("C53C", "e", "ẹ̃"),
+            ("C55C", "ie", "ų̑ę̑"), ("C56C", "e", "ę̄"), ("C65L", "e,", "ė́,"),
+            ("C66L", "u", "ū̃"), ("C70L", "o", "ǫ̋"),
+            ("C06L", "er", "ěř"), ("C02L", "sn", "śń"), ("C11L", "st", "ṣṭ"),
+            ("C05L", "ie", "īē"), ("C21L", "hh", "ḫḫ"),
+            ("C02L", "s, s ", "ś, ś "), ("C02L", "º", "ṛ́"),
+            ("C02C", "›", "і́"), ("C00C", "aØ?", "ат?"), ("C00L", "Î", "ϑ"),
+            ("C00ST", "0Ý»", "·ꙑ҂"), ("C19ST", " (", " ("),
+            ("C02C", "à, ", "я́, "), ("C05C", "e ", "е̄ "),
+            ("C00L", "a\u0301", "á"), ("Cambria", "α Ж ѣ á", "α Ж ѣ á"),
+            ("Times New Roman", "West Old Turkic", "West Old Turkic"), ("C00C", "", ""),
+        ]
+        for font, raw, expected in cases:
+            run(self.p, font, raw)
+            run(self.p, font, *raw)
+            for letter in raw:
+                run(self.p, font, letter)
+        out = self.transform(strict=True)
+        rows = iter(out.iter(W + "r"))
+        for font, raw, expected in cases:
+            with self.subTest(font=font, raw=raw):
+                self.assertEqual(text(next(rows)), expected)
+                self.assertEqual(text(next(rows)), expected)
+                self.assertEqual("".join(text(next(rows)) for _ in raw), expected)
+        self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
+
+    def test_review_is_atomic_and_strict_blocks(self):
+        for font, raw in [("C00L", "\ue001"), ("C00ST", "Vilãskoı"), ("C99C", "k"),
+                          ("C01G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s")]:
+            node = run(self.p, font, "a", raw)
+            ET.SubElement(node.find(W + "rPr"), W + "i")
+            ET.SubElement(node, W + "noBreakHyphen")
+        result = self.transform()
+        self.assertEqual(same_tree(result), same_tree(self.doc))
+        self.assertTrue(all(s.get("out") == s.get("in") for s in self.report.iter("span")))
+        self.assertEqual([r.get("status") for r in self.report], ["unresolved"] * 7)
+        self.assertIn("Conversion blocked", self.transform(blocked=True, strict=True))
+        self.assertEqual(len(ET.parse(self.root / "report.xml").getroot()), 7)
+
+    def test_font_slots_and_inheritance(self):
+        styles = ET.SubElement(self.doc, W + "styles")
+        defaults = ET.SubElement(ET.SubElement(ET.SubElement(styles, W+"docDefaults"),
+                                               W+"rPrDefault"), W+"rPr")
+        ET.SubElement(defaults, W+"rFonts", {W+"ascii": "C00C", W+"hAnsi": "C00L"})
+        for name, kind, slot, font in [("P", "paragraph", "hAnsi", "C00C"),
+                                       ("Parent", "character", "ascii", "C06L")]:
+            style = ET.SubElement(styles, W+"style", {W+"styleId": name, W+"type": kind})
+            ET.SubElement(ET.SubElement(style, W+"rPr"), W+"rFonts", {W+slot: font})
+        style = ET.SubElement(styles, W+"style", {W+"styleId": "Child", W+"type": "character"})
+        ET.SubElement(style, W+"basedOn", {W+"val": "Parent"})
+        run(self.p, None, "A")
+        p = ET.SubElement(self.doc.find(W+"body"), W+"p")
+        ET.SubElement(ET.SubElement(p, W+"pPr"), W+"pStyle", {W+"val": "P"})
+        for value in ["erÀ", "e\ue001"]:
+            node = run(p, None, value)
+            ET.SubElement(node.find(W+"rPr"), W+"rStyle", {W+"val": "Child"})
+        run(p, {"ascii": "Arial"}, "AÀ")
+        run(p, {"ascii": "C00C", "hAnsi": "Arial", "eastAsia": "SimSun",
+                "cs": "Arabic Typesetting"}, "AÀ漢א")
+        run(p, {"ascii": "Arial", "hAnsi": "Arial", "cs": "C00C"}, "A")
+        complex_run = run(p, {"ascii": "C00L", "cs": "C00C"}, "A")
+        ET.SubElement(complex_run.find(W + "rPr"), W + "cs")
+        p[3].text = "\n   "
+        p[3][0].text = "\n     "
+        p[3][0][0].tail = "\n     "
+        result = self.transform()
+        rows = list(result.iter(W+"r"))
+        self.assertEqual(rows[3].text, "\n   ")
+        self.assertEqual(rows[3][0].text, "\n     ")
+        self.assertEqual(rows[3][0][0].tail, "\n     ")
+        self.assertEqual(list(map(text, rows)), ["А", "ěřЯ", "e\ue001", "AЯ", "АÀ漢א", "A", "А"])
+        self.assertEqual(fonts(rows[1]), {"ascii": "Cambria", "hAnsi": "Cambria"})
+        self.assertEqual(same_tree(rows[2]), same_tree(list(p.iter(W+"r"))[1]))
+        self.assertEqual(same_tree(styles), same_tree(result.find(W+"styles")))
+        self.assertEqual(fonts(rows[4])["eastAsia"], "SimSun")
+        self.assertEqual(fonts(rows[4])["cs"], "Arabic Typesetting")
+        self.assertEqual(same_tree(result), same_tree(self.transform(result)))
+
+    def test_docx_freezes_unresolved_runs_and_gates_delivery(self):
+        tool = XSL.parent / "tools" / "convert_docx.py"
+        source = self.root / "source.docx"
+        run(self.p, None, "A")
+        run(self.p, "C07G", "i")
+        run(self.p, "C00L", "a\ue001")
+        styles = ET.Element(W+"styles")
+        defaults = ET.SubElement(ET.SubElement(ET.SubElement(styles, W+"docDefaults"),
+                                               W+"rPrDefault"), W+"rPr")
+        ET.SubElement(defaults, W+"rFonts", {W+"ascii": "C00C"})
+        with zipfile.ZipFile(source, "w") as original:
+            original.writestr("word/document.xml", ET.tostring(self.doc))
+            original.writestr("word/styles.xml", ET.tostring(styles))
+            original.writestr("word/media/image.png", b"unchanged")
+        raw = source.read_bytes()
+        for mode, status in [("strict", 2), ("review", 0)]:
+            dest = self.root / mode
+            args = [sys.executable, str(tool), str(source), str(dest), "--verify"]
+            if mode == "review":
+                args.append("--review")
+            result = subprocess.run(args, capture_output=True, text=True)
+            self.assertEqual(result.returncode, status, result.stderr)
+            with (dest / "review.tsv").open(encoding="utf-8", newline="") as f:
+                issue, = csv.DictReader(f, delimiter="\t")
+                self.assertEqual((issue["run"], issue["start"], issue["input_codes"]), ("3", "1", "U+E001"))
+            if mode == "strict":
+                self.assertEqual(list(dest.glob("*.docx")), [])
+            else:
+                with zipfile.ZipFile(dest / "source.review.docx") as package:
+                    self.assertEqual(package.read("word/media/image.png"), b"unchanged")
+                    self.assertEqual(package.read("word/styles.xml"), ET.tostring(styles))
+                    doc = ET.fromstring(package.read("word/document.xml"))
+                    self.assertEqual([text(r) for r in doc.iter(W+"r")], ["А", "ἶ", "a\ue001"])
+            self.assertEqual(source.read_bytes(), raw)
+
+    def test_bad_table_stops_before_output(self):
+        run(self.p, "C07G", "i")
+        sheet = self.root / "bad.xsl"
+        sheet.write_text(XSL.read_text(encoding="utf-8").replace("ἆ?ἦ", "ἆἦ"), encoding="utf-8")
+        self.assertIn("Invalid legacy conversion table", self.transform(blocked=True, sheet=sheet))
+
+
+if __name__ == "__main__":
+    unittest.main()

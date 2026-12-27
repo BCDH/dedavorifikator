@@ -2,10 +2,18 @@
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
     xmlns:xs="http://www.w3.org/2001/XMLSchema"
     xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
-    xmlns:ext="http://exslt.org/common" 
-    xmlns:trans="http://transpoetika.org/ns" exclude-result-prefixes="xs trans" version="2.0" extension-element-prefixes="ext">
+    xmlns:trans="http://transpoetika.org/ns" exclude-result-prefixes="xs trans w" version="2.0">
     
     <!--VERSION: 1.1.0-->
+
+    <!-- Use an absolute URI for secondary output when no principal output URI is set. -->
+    <xsl:param name="report-uri" as="xs:string" select="''"/>
+    <xsl:param name="styles-uri" as="xs:string" select="''"/>
+    <xsl:param name="strict" as="xs:boolean" select="false()"/>
+    <xsl:param name="source-sha256" as="xs:string" select="''"/>
+    <xsl:param name="converter-revision" as="xs:string" select="''"/>
+    <xsl:param name="part-name" as="xs:string" select="'word/document.xml'"/>
+    <xsl:output method="xml" indent="no"/>
     
     <!--font mapping for Cyrillic, Latin and Greek-->
     <xsl:variable name="mainFont">Cambria</xsl:variable>
@@ -19,7 +27,7 @@
     <xsl:variable name="s80-95">PQRSTUVWXYZ[\]^_</xsl:variable>
     <xsl:variable name="s96-111">`abcdefghijklmno</xsl:variable>
     <xsl:variable name="s112-126">pqrstuvwxyz{|}~</xsl:variable>
-    <xsl:variable name="s130-140">‚ƒ„…†‡ˆ‰Š‹Œ</xsl:variable>
+    <xsl:variable name="s130-140">‚„„…†‡ˆ‰Š‹Œ</xsl:variable>
     <xsl:variable name="s145-156">‘’“”•–—˜™š›œ</xsl:variable>
     <xsl:variable name="s159">Ÿ</xsl:variable>
     <xsl:variable name="s161-167">¡¢£¤¥¦§</xsl:variable>
@@ -32,9 +40,9 @@
     <xsl:variable name="s255">ÿ</xsl:variable>
 
     <!--extras-->
-    <xsl:variable name="sextra">гвƒЊбп„‰Љ</xsl:variable>
-    <xsl:variable name="lextra">ъь„“łѣ„[]</xsl:variable>
-    <xsl:variable name="cextra">ъь„“ыѣ„[]</xsl:variable>
+    <xsl:variable name="sextra">гвЊбпЉ</xsl:variable>
+    <xsl:variable name="lextra">ъь“łѣ]</xsl:variable>
+    <xsl:variable name="cextra">ъь“ыѣ]</xsl:variable>
 
     <!--C00L Table-->
     <xsl:variable name="l33-47"><![CDATA[!“✝◀%◆'()*+,-./]]></xsl:variable>
@@ -43,13 +51,13 @@
     <xsl:variable name="l80-95">PQRSTUVWXYZŠĐĆČ_</xsl:variable>
     <xsl:variable name="l96-111">žabcdefghijklmno</xsl:variable>
     <xsl:variable name="l112-126">pqrstuvwxyzšđćč</xsl:variable>
-    <xsl:variable name="l130-140">‚ƒ„…†§ˆ[]~“</xsl:variable>
+    <xsl:variable name="l130-140">‚„„…†§ˆ[]~“</xsl:variable>
     <xsl:variable name="l145-156">‘’“”•–—˜™£×„</xsl:variable>
     <xsl:variable name="l159">ß</xsl:variable>
     <xsl:variable name="l161-167">←→↑↓{¦C</xsl:variable>
     <xsl:variable name="l169-179">¿†}¬-D⎺|‿‿ǯ</xsl:variable>
     <xsl:variable name="l180-189"><![CDATA[Ʒ'X·<>ṛṛ«»]]></xsl:variable>
-    <xsl:variable name="l190-207">¾˚DŁЬЪØÆŒI?ɱ?'ðŐ?\</xsl:variable>
+    <xsl:variable name="l190-207">¾˚DŁЬЪØÆŒI?ɱ?'ðŐϑ\</xsl:variable>
     <xsl:variable name="l209-220">ȚŰ＞Șʌʒ×ɔʃʔƟÇ</xsl:variable>
     <xsl:variable name="l221-239">Ý€LdłьъøæœVŋſə‚?őż‿</xsl:variable>
     <xsl:variable name="l241-253">țű＜ș?g÷ļņŗĭçý</xsl:variable>
@@ -63,21 +71,21 @@
     <xsl:variable name="c80-95">ПЉРСТУВЊЏЏЗШЂЋЧ_</xsl:variable>
     <xsl:variable name="c96-111">жабцдефгхијклмно</xsl:variable>
     <xsl:variable name="c112-126">пљрстувњџџзшђћч</xsl:variable>
-    <xsl:variable name="c130-140">‚ƒ„…†§ˆ[]~“</xsl:variable>
+    <xsl:variable name="c130-140">‚„„…†§ˆ[]~“</xsl:variable>
     <xsl:variable name="c145-156">‘’“”•–—˜™іı„</xsl:variable>
     <xsl:variable name="c159">?</xsl:variable>
     <xsl:variable name="c161-167">←→Ґґ{¦C</xsl:variable>
     <xsl:variable name="c169-179">Ѿѿ}¬-D⎺|‿‿ǯ</xsl:variable>
     <xsl:variable name="c180-189"><![CDATA[Ʒ'X·<>??«»]]></xsl:variable>
     <xsl:variable name="c190-207">.˚ЯЫЬЪЮЭЩІЙѪѦꙖѨѤѬѢ</xsl:variable>
-    <xsl:variable name="c209-220">ѠЇЄꙊѲЅ×?ѰЩѺѴ</xsl:variable>
+    <xsl:variable name="c209-220">ѠЇЄꙊѲЅ×тѰЩѺѴ</xsl:variable>
     <xsl:variable name="c221-239">Ё€Lяыьъюэщ?йѫѧꙗѩѥѭѣ</xsl:variable>
     <xsl:variable name="c241-253">ѡїєꙋѳѕ÷пѱщѻѵё</xsl:variable>
     <xsl:variable name="c255">?</xsl:variable>
 
     <!--C00ST Table-->
     <xsl:variable name="st33-47"><![CDATA[!“≠×%№?()*+,-./]]></xsl:variable>
-    <xsl:variable name="st48-63"><![CDATA[??????єѥӡꙁ:;<=>?]]></xsl:variable>
+    <xsl:variable name="st48-63"><![CDATA[·?????єѥӡꙁ:;<=>?]]></xsl:variable>
     <xsl:variable name="st64-79">ЖАБЦДЕФГХИЇКЛМНО</xsl:variable>
     <xsl:variable name="st80-95">ПЉРСТУВЊЏЪꙀШЂЋЧ_</xsl:variable>
     <xsl:variable name="st96-111">жабцдефгхиїклмно</xsl:variable>
@@ -87,10 +95,10 @@
     <xsl:variable name="st159">Ѯ</xsl:variable>
     <xsl:variable name="st161-167">Чч???¦C</xsl:variable>
     <xsl:variable name="st169-179">Ѿѿ????⎺|???</xsl:variable>
-    <xsl:variable name="st180-189"><![CDATA[???НҤҥ???ъ]]></xsl:variable>
+    <xsl:variable name="st180-189"><![CDATA[???НҤҥ?҂?ъ]]></xsl:variable>
     <xsl:variable name="st190-207">ы?ЯЫЬЪЮЭЩІЙѪѦꙖѨѤѬѢ</xsl:variable>
-    <xsl:variable name="st209-220">ѠЇЄꙊѲЅ×?ѰЩѺѴ</xsl:variable>
-    <xsl:variable name="st221-239">яы?яыьъюэщ?йѫѧꙗѩѥѭѣ</xsl:variable>
+    <xsl:variable name="st209-220">ѠЇЄꙊѲЅ×тѰЩѺѴ</xsl:variable>
+    <xsl:variable name="st221-239">ꙑы?яыьъюэщ?йѫѧꙗѩѥѭѣ</xsl:variable>
     <xsl:variable name="st241-253">ѡ?єꙋѻѕ?ꙃѱщ?ѵ?</xsl:variable>
     <xsl:variable name="st255">?</xsl:variable>
 
@@ -101,337 +109,417 @@
     <xsl:variable name="g80-95">ΠΘΡΣΤΥῃΩΞΨΖ[?]??</xsl:variable>
     <xsl:variable name="g96-111">?αβχδεφγηιςκλμνο</xsl:variable>
     <xsl:variable name="g112-126">πθρστυᾳωξψζ{|}?</xsl:variable>
-    <!--didn't go beyond here-->
-    <xsl:variable name="g130-140">‚ƒ„…†‡ˆ‰Š‹Œ</xsl:variable>
-    <xsl:variable name="g145-156">‘’“”•–—˜™š›œ</xsl:variable>
-    <xsl:variable name="g159">Ÿ</xsl:variable>
-    <xsl:variable name="g161-167">¡¢£¤¥¦§</xsl:variable>
-    <xsl:variable name="g169-179">©ª«¬­®¯°±²³</xsl:variable>
-    <xsl:variable name="g180-189">´µ¶·¸¹º»¼½</xsl:variable>
-    <xsl:variable name="g190-207">¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏ</xsl:variable>
-    <xsl:variable name="g209-220">ÑÒÓÔÕÖ×ØÙÚÛÜ</xsl:variable>
-    <xsl:variable name="g221-239">ÝÞßàáâãäåæçèéêëìíîï</xsl:variable>
-    <xsl:variable name="g241-253">ñòóôõö÷øùúûüý</xsl:variable>
-    <xsl:variable name="g255">ÿ</xsl:variable>
 
-    <!--Greek Accents Table-->
-    <xsl:variable name="latinica">aehiouwrAEHIOUWR</xsl:variable>
-    <xsl:variable name="greeks">
-        <code name="C01G">ἀἐἠἰὀὐὠῤἈἘἨἸ?ὈὨ?</code>
-        <code name="C02G">ἁἑἡἱὁὑὡῥἉἙἩἹὙὉὩῬ</code>
-        <code name="C03G">ἄἔἤἴὄὔὤ?ἌἜἬἼὌ?Ὤ?</code>
-        <code name="C04G">ἅἕἥἵὅὕὥ?ἍἝἭἽὍὝὭ?</code>
-        <code name="C05G">ἂἒἢἲὂὒὢ?ἊἚἪἺὊ?Ὢ?</code>
-        <code name="C06G">ἃἓἣἳὃὓὣ?ἋἛἫἻὋὛὫ?</code>
-        <code name="C09G">ἆ?ἦἶ?ὖὦ?Ἆ?ἮἾ??Ὦ?</code>
-        <code name="C10G">ἇ?ἧἷ?ὗὧ?Ἇ?ἯἿ?ὟὯ?</code>
-        <code name="C12G">???ΐ?ΰ??????????</code>
-        <code name="C13G">???ῒ?ῢ??????????</code>
-        <code name="C14G">άέήίόύώ?ΆΈΉΊΌΎΏ?</code>
-        <code name="C15G">ὰὲὴὶὸὺὼ?ᾺῈῊῚῸῪῺ?</code>
-        <code name="C16G">ᾶ?ῆῖ?ῦῶ????????</code>
-        <code name="C17G">ᾶ?ῆῖ?ῦῶ????????</code>
-        <code name="C20G">ᾱ??ῑ?ῡ??Ᾱ??Ῑ?Ῡ??</code>
+    <!-- A literal question mark is valid only at the question mark slot.
+         Elsewhere a question mark reserves an unverified glyph. -->
+    <xsl:variable name="s-table" as="xs:string"
+        select="concat($sextra,$s33-47,$s48-63,$s64-79,$s80-95,$s96-111,$s112-126,$s130-140,$s145-156,$s159,$s161-167,$s169-179,$s180-189,$s190-207,$s209-220,$s221-239,$s241-253,$s255)"/>
+    <xsl:variable name="c-table" as="xs:string"
+        select="concat($cextra,$c33-47,$c48-63,$c64-79,$c80-95,$c96-111,$c112-126,$c130-140,$c145-156,$c159,$c161-167,$c169-179,$c180-189,$c190-207,$c209-220,$c221-239,$c241-253,$c255)"/>
+    <xsl:variable name="l-table" as="xs:string"
+        select="concat($lextra,$l33-47,$l48-63,$l64-79,$l80-95,$l96-111,$l112-126,$l130-140,$l145-156,$l159,$l161-167,$l169-179,$l180-189,$l190-207,$l209-220,$l221-239,$l241-253,$l255)"/>
+    <xsl:variable name="st-table" as="xs:string"
+        select="concat($cextra,$st33-47,$st48-63,$st64-79,$st80-95,$st96-111,$st112-126,$st130-140,$st145-156,$st159,$st161-167,$st169-179,$st180-189,$st190-207,$st209-220,$st221-239,$st241-253,$st255)"/>
+    <xsl:variable name="g-table" as="xs:string"
+        select="concat($cextra,$g33-47,$g48-63,$g64-79,$g80-95,$g96-111,$g112-126)"/>
+    <xsl:variable name="g-keys" select="concat($sextra,$s33-47,$s48-63,$s64-79,$s80-95,$s96-111,$s112-126)"/>
+
+    <!-- C00 fontovi.pdf pp. 5–6. PERSJ-only evidence is intentionally
+         restricted to the individual glyphs attested in the print audit. -->
+    <xsl:variable name="rules" as="element(rules)">
+        <rules>
+            <base codes="C00L C00C C00R C00ST C00G"/>
+            <accent codes="C01ST" marks="̃"/>
+            <accent codes="C02ST" marks="̓"/>
+            <accent codes="C03ST" marks="̏"/>
+            <accent codes="C04ST" marks="̑"/>
+            <accent codes="C05ST" marks="̔"/>
+            <accent codes="C06ST" marks="̀"/>
+            <accent codes="C07ST" marks="́"/>
+            <accent codes="C08ST" marks="̓́"/>
+            <accent codes="C09ST" marks="҃"/>
+            <accent codes="C01C C01L" marks="̀"/>
+            <accent codes="C02C C02L" marks="́"/>
+            <accent codes="C03C C03L" marks="̏"/>
+            <accent codes="C04C C04L" marks="̑"/>
+            <accent codes="C05C C05L" marks="̄"/>
+            <accent codes="C06C C06L" marks="̌"/>
+            <accent codes="C07C C07L" marks="̍"/>
+            <accent codes="C08C C08L" marks="̂"/>
+            <accent codes="C09C C09L" marks="̆"/>
+            <accent codes="C10C C10L" marks="̇"/>
+            <accent codes="C11C C11L" marks="̣"/>
+            <accent codes="C12C C12L" marks="̈"/>
+            <accent codes="C13C C13L" marks="̯"/>
+            <accent codes="C14C C14L" marks="̃"/>
+            <accent codes="C15C C15L" marks="̥"/>
+            <accent codes="C16C C16L" marks="̧"/>
+            <accent codes="C17C C17L" marks="̨"/>
+            <accent codes="C18C C18L" marks="̊"/>
+            <accent codes="C19C C19L" marks="̄́"/>
+            <accent codes="C20C C20L" marks="̄̀"/>
+            <accent codes="C21C C21L" marks="̮"/>
+            <accent codes="C22C C22L" marks="̣́"/>
+            <accent codes="C23C C23L" marks="̥́"/>
+            <accent codes="C24C C24L" marks="̨́"/>
+            <accent codes="C25C C25L" marks="̬"/>
+            <accent codes="C26C C26L" marks="̈́"/>
+            <accent codes="C28C C28L" marks="̄̆"/>
+            <accent codes="C29C C29L" marks="̧́"/>
+            <accent codes="C30C C30L" marks="̣̍"/>
+            <accent codes="C31C C31L" marks="̄̄"/>
+            <accent codes="C32C C32L" marks="̋"/>
+            <accent codes="C33C C33L" marks="̓́"/>
+            <accent codes="C34C C34L" marks="̇̃"/>
+
+            <!-- Special legacy slots. There is no general C5xC script conversion. -->
+            <!-- PERSJ p. 134 uses C19ST on the opening parenthesis only. -->
+            <glyph font="C19ST" from="(" to="("/>
+            <glyph font="C02C" from="›" to="і́"/>
+            <glyph font="C00G" from="â" to="ϝ"/>
+            <glyph font="C37C" from="e" to="ệ"/>
+            <glyph font="C37C" from="o" to="ộ"/>
+            <glyph font="C37L" from="e" to="ệ"/>
+            <glyph font="C37L" from="o" to="ộ"/>
+            <glyph font="C38L" from="e" to="ẹ̑"/>
+            <glyph font="C38L" from="o" to="ọ̑"/>
+            <glyph font="C51C" from="e" to="ẹ̄"/>
+            <glyph font="C53C" from="e" to="ẹ̃"/>
+            <glyph font="C55C" from="e" to="ę̑"/>
+            <glyph font="C55C" from="i" to="ų̑"/>
+            <glyph font="C56C" from="e" to="ę̄"/>
+            <glyph font="C65L" from="e" to="ė́"/>
+            <glyph font="C66L" from="u" to="ū̃"/>
+            <glyph font="C70L" from="o" to="ǫ̋"/>
+
+            <!-- Columns follow $greek-keys, including O before U in both cases. -->
+            <greek codes="C01G" letters="ἀἐἠἰὀὐὠῤἈἘἨἸὈ?Ὠ?"/>
+            <greek codes="C02G" letters="ἁἑἡἱὁὑὡῥἉἙἩἹὉὙὩῬ"/>
+            <greek codes="C03G" letters="ἄἔἤἴὄὔὤ?ἌἜἬἼὌ?Ὤ?"/>
+            <greek codes="C04G" letters="ἅἕἥἵὅὕὥ?ἍἝἭἽὍὝὭ?"/>
+            <greek codes="C05G" letters="ἂἒἢἲὂὒὢ?ἊἚἪἺὊ?Ὢ?"/>
+            <greek codes="C06G" letters="ἃἓἣἳὃὓὣ?ἋἛἫἻὋὛὫ?"/>
+            <greek codes="C07G C09G" letters="ἆ?ἦἶ?ὖὦ?Ἆ?ἮἾ??Ὦ?"/>
+            <greek codes="C08G C10G" letters="ἇ?ἧἷ?ὗὧ?Ἇ?ἯἿ?ὟὯ?"/>
+            <greek codes="C11G" letters="???ϊ?ϋ?????Ϊ?Ϋ??"/>
+            <greek codes="C12G" letters="???ΐ?ΰ??????????"/>
+            <greek codes="C13G" letters="???ῒ?ῢ??????????"/>
+            <greek codes="C14G" letters="άέήίόύώ?ΆΈΉΊΌΎΏ?"/>
+            <greek codes="C15G" letters="ὰὲὴὶὸὺὼ?ᾺῈῊῚῸῪῺ?"/>
+            <greek codes="C16G" letters="α?ηι?υω?????????" marks="̃"/>
+            <greek codes="C17G" letters="α?ηι?υω?????????" marks="̑"/>
+            <greek codes="C18G" letters="ᾱ??ῑ?ῡ??Ᾱ??Ῑ?Ῡ??" marks="́"/>
+            <greek codes="C19G" letters="ᾱ??ῑ?ῡ??Ᾱ??Ῑ?Ῡ??" marks="̀"/>
+            <greek codes="C20G" letters="ᾱ??ῑ?ῡ??Ᾱ??Ῑ?Ῡ??"/>
+            <greek codes="C22G" letters="?????ῠ??????????"/>
+        </rules>
     </xsl:variable>
- 
+    <xsl:variable name="greek-keys" select="'aehiouwrAEHIOUWR'"/>
 
+    <xsl:variable name="definitions" as="element(definitions)">
+        <definitions>
+            <xsl:for-each select="$rules/*[@codes]">
+                <xsl:variable name="def" select="."/>
+                <xsl:for-each select="tokenize(@codes, ' ')">
+                    <font name="{.}" type="{local-name($def)}">
+                        <xsl:copy-of select="$def/(@marks | @letters)"/>
+                    </font>
+                </xsl:for-each>
+            </xsl:for-each>
+            <xsl:for-each select="distinct-values($rules/glyph/@font)">
+                <xsl:if test="not(. = tokenize(string-join($rules/*/@codes, ' '), ' '))">
+                    <font name="{.}" type="individual"/>
+                </xsl:if>
+            </xsl:for-each>
+        </definitions>
+    </xsl:variable>
 
-
-    <!-- C00L Function -->
-    <xsl:function name="trans:lat">
-        <xsl:param name="string"/>
-        <xsl:value-of select="translate($string,
-            concat($sextra,$s33-47,$s48-63,$s64-79,$s80-95,$s96-111,$s112-126,$s130-140,$s145-156,$s159,$s161-167,$s169-179,$s180-189,$s190-207,$s209-220,$s221-239,$s241-253,$s255),
-            concat($lextra,$l33-47,$l48-63,$l64-79,$l80-95,$l96-111,$l112-126,$l130-140,$l145-156,$l159,$l161-167,$l169-179,$l180-189,$l190-207,$l209-220,$l221-239,$l241-253,$l255))"
-        />
+    <!-- No translate() with a possibly missing or short target. Empty sequence
+         always means "retain this entire run for review". -->
+    <xsl:function name="trans:lookup" as="xs:string?">
+        <xsl:param name="keys" as="xs:string"/>
+        <xsl:param name="values" as="xs:string"/>
+        <xsl:param name="char" as="xs:string"/>
+        <xsl:if test="contains($keys, $char)">
+            <xsl:variable name="value"
+                select="substring($values, string-length(substring-before($keys, $char)) + 1, 1)"/>
+            <xsl:sequence select="$value[. != '' and (. != '?' or $char = '?')]"/>
+        </xsl:if>
     </xsl:function>
 
-    <!-- C00C Function -->
-    <xsl:function name="trans:cyr">
-        <xsl:param name="string"/>
-        <xsl:value-of select="translate($string,
-            concat($sextra,$s33-47,$s48-63,$s64-79,$s80-95,$s96-111,$s112-126,$s130-140,$s145-156,$s159,$s161-167,$s169-179,$s180-189,$s190-207,$s209-220,$s221-239,$s241-253,$s255),
-            concat($cextra,$c33-47,$c48-63,$c64-79,$c80-95,$c96-111,$c112-126,$c130-140,$c145-156,$c159,$c161-167,$c169-179,$c180-189,$c190-207,$c209-220,$c221-239,$c241-253,$c255))"
-        />
-    </xsl:function>
-
-    <!-- C0ST Function -->
-    <xsl:function name="trans:sla">
-        <xsl:param name="string"/>
-        <xsl:value-of select="translate($string,
-            concat($sextra,$s33-47,$s48-63,$s64-79,$s80-95,$s96-111,$s112-126,$s130-140,$s145-156,$s159,$s161-167,$s169-179,$s180-189,$s190-207,$s209-220,$s221-239,$s241-253,$s255),
-            concat($cextra,$st33-47,$st48-63,$st64-79,$st80-95,$st96-111,$st112-126,$st130-140,$st145-156,$st159,$st161-167,$st169-179,$st180-189,$st190-207,$st209-220,$st221-239,$st241-253,$st255))"
-        />
-    </xsl:function>
-
-    <!-- C00G Function -->
-    <xsl:function name="trans:gre">
-        <xsl:param name="string"/>
-        <xsl:value-of select="translate($string,
-            concat($sextra,$s33-47,$s48-63,$s64-79,$s80-95,$s96-111,$s112-126),
-            concat($cextra,$g33-47,$g48-63,$g64-79,$g80-95,$g96-111,$g112-126))"/>
-    </xsl:function>
-
-    <!-- цртице -->
-    <xsl:template match="w:noBreakHyphen">
-        <w:t>-</w:t>
-    </xsl:template>
-
-    <!--акценти-->
-
-    <!-- Accentify Function -->
-    <xsl:function name="trans:accentify">
-        <xsl:param name="code"/>
-        <xsl:param name="text"/>
-        <xsl:param name="accent"/>
+    <xsl:function name="trans:decode" as="xs:string?">
+        <xsl:param name="font" as="element(font)"/>
+        <xsl:param name="char" as="xs:string"/>
+        <xsl:variable name="code" select="$font/@name"/>
+        <xsl:variable name="special" select="$rules/glyph[@font = $code and @from = $char]"/>
         <xsl:choose>
-            <xsl:when test="ends-with($code,'L')">
-                <xsl:value-of select="concat(trans:lat($text), $accent)"/>
+            <xsl:when test="$special">
+                <xsl:sequence select="string($special/@to)"/>
             </xsl:when>
-            <xsl:when test="ends-with($code,'C')">
-                <xsl:value-of select="concat(trans:cyr($text), $accent)"/>
+            <xsl:when test="matches($char, '[\s\p{Z}\p{M}]')">
+                <xsl:sequence select="$char"/>
             </xsl:when>
-            <xsl:otherwise>
-                <xsl:value-of select="concat(trans:sla($text), $accent)"/>
-            </xsl:otherwise>
-        </xsl:choose>
-    </xsl:function>
-
-    <xsl:function name="trans:font-name" as="xs:string?">
-        <xsl:param name="fonts" as="element(w:rFonts)*"/>
-        <xsl:variable name="names"
-            select="($fonts/@w:ascii/string(), $fonts/@w:hAnsi/string(), $fonts/@w:eastAsia/string(),
-                     $fonts/@w:cs/string())[normalize-space(.) != '']"/>
-        <xsl:sequence
-            select="(($names[trans:is-supported-davor-font(.)], $names)[1])"
-        />
-    </xsl:function>
-
-    <xsl:function name="trans:style-font" as="xs:string?">
-        <xsl:param name="root" as="node()"/>
-        <xsl:param name="type" as="xs:string"/>
-        <xsl:param name="style-id" as="xs:string?"/>
-        <xsl:sequence select="trans:style-font($root, $type, $style-id, ())"/>
-    </xsl:function>
-
-    <xsl:function name="trans:style-font" as="xs:string?">
-        <xsl:param name="root" as="node()"/>
-        <xsl:param name="type" as="xs:string"/>
-        <xsl:param name="style-id" as="xs:string?"/>
-        <xsl:param name="visited" as="xs:string*"/>
-        <xsl:variable name="style"
-            select="if ($style-id and not($style-id = $visited))
-                    then ($root//w:style[@w:type = $type and @w:styleId = $style-id])[1]
-                    else ()"/>
-        <xsl:variable name="font" select="trans:font-name($style/w:rPr/w:rFonts)"/>
-        <xsl:sequence
-            select="if ($font) then $font
-                    else if ($style/w:basedOn/@w:val)
-                    then trans:style-font($root, $type, string($style/w:basedOn/@w:val), ($visited, $style-id))
-                    else ()"
-        />
-    </xsl:function>
-
-    <xsl:function name="trans:effective-font" as="xs:string?">
-        <xsl:param name="text-node" as="element(w:t)"/>
-        <xsl:variable name="root" select="root($text-node)"/>
-        <xsl:variable name="run" select="$text-node/parent::w:r"/>
-        <xsl:variable name="paragraph" select="$run/ancestor::w:p[1]"/>
-        <xsl:variable name="run-font" select="trans:font-name($run/w:rPr/w:rFonts)"/>
-        <xsl:variable name="character-style-font"
-            select="trans:style-font($root, 'character', string(($run/w:rPr/w:rStyle/@w:val)[1]))"/>
-        <xsl:variable name="paragraph-style-font"
-            select="trans:style-font($root, 'paragraph', string(($paragraph/w:pPr/w:pStyle/@w:val)[1]))"/>
-        <xsl:variable name="default-paragraph-font"
-            select="trans:font-name(($root//w:style[@w:type = 'paragraph' and @w:default = '1'])[1]/w:rPr/w:rFonts)"/>
-        <xsl:variable name="document-default-font"
-            select="trans:font-name(($root//w:docDefaults/w:rPrDefault/w:rPr/w:rFonts)[1])"/>
-        <xsl:sequence
-            select="($run-font, $character-style-font, $paragraph-style-font,
-                     $default-paragraph-font, $document-default-font)[1]"
-        />
-    </xsl:function>
-
-    <xsl:function name="trans:is-davor-font" as="xs:boolean">
-        <xsl:param name="code" as="xs:string?"/>
-        <xsl:sequence select="matches($code, '^C[0-9]')"/>
-    </xsl:function>
-
-    <xsl:function name="trans:is-supported-davor-font" as="xs:boolean">
-        <xsl:param name="code" as="xs:string?"/>
-        <xsl:sequence
-            select="$code = ('C00C', 'C00R', 'C00L', 'C00ST', 'C00G')
-                    or matches($code, '^C0[1-9]ST$')
-                    or matches($code, '^C(0[1-9]|[12][0-9]|3[0-4])[CL]$')
-                    or $code = ('C16G', 'C17G')
-                    or matches($code, '^C0[1-9]G$')
-                    or matches($code, '^C[1-2][0-58-9]G$')"
-        />
-    </xsl:function>
-
-    <xsl:function name="trans:slavic-accent" as="xs:string?">
-        <xsl:param name="code" as="xs:string"/>
-        <xsl:choose>
-            <xsl:when test="starts-with($code, 'C01')">̃</xsl:when>
-            <xsl:when test="starts-with($code, 'C02')">̓</xsl:when>
-            <xsl:when test="starts-with($code, 'C03')">̏</xsl:when>
-            <xsl:when test="starts-with($code, 'C04')">̑</xsl:when>
-            <xsl:when test="starts-with($code, 'C05')">̔</xsl:when>
-            <xsl:when test="starts-with($code, 'C06')">̀</xsl:when>
-            <xsl:when test="starts-with($code, 'C07')">́</xsl:when>
-            <xsl:when test="starts-with($code, 'C08')">̓́</xsl:when>
-            <xsl:when test="starts-with($code, 'C09')">҃</xsl:when>
-        </xsl:choose>
-    </xsl:function>
-
-    <xsl:function name="trans:cl-accent" as="xs:string?">
-        <xsl:param name="code" as="xs:string"/>
-        <xsl:choose>
-            <xsl:when test="starts-with($code, 'C01')">̀</xsl:when>
-            <xsl:when test="starts-with($code, 'C02')">́</xsl:when>
-            <xsl:when test="starts-with($code, 'C03')">̏</xsl:when>
-            <xsl:when test="starts-with($code, 'C04')">̑</xsl:when>
-            <xsl:when test="starts-with($code, 'C05')">̄</xsl:when>
-            <xsl:when test="starts-with($code, 'C06')">̌</xsl:when>
-            <xsl:when test="starts-with($code, 'C07')">̍</xsl:when>
-            <xsl:when test="starts-with($code, 'C08')">̂</xsl:when>
-            <xsl:when test="starts-with($code, 'C09')">̆</xsl:when>
-            <xsl:when test="starts-with($code, 'C10')">̇</xsl:when>
-            <xsl:when test="starts-with($code, 'C11')">̣</xsl:when>
-            <xsl:when test="starts-with($code, 'C12')">̈</xsl:when>
-            <xsl:when test="starts-with($code, 'C13')">̯</xsl:when>
-            <xsl:when test="starts-with($code, 'C14')">̃</xsl:when>
-            <xsl:when test="starts-with($code, 'C15')">̥</xsl:when>
-            <xsl:when test="starts-with($code, 'C16')">̧</xsl:when>
-            <xsl:when test="starts-with($code, 'C17')">̨</xsl:when>
-            <xsl:when test="starts-with($code, 'C18')">̊</xsl:when>
-            <xsl:when test="starts-with($code, 'C19')">̄́</xsl:when>
-            <xsl:when test="starts-with($code, 'C20')">̄̀</xsl:when>
-            <xsl:when test="starts-with($code, 'C21')">̮</xsl:when>
-            <xsl:when test="starts-with($code, 'C22')">̣́</xsl:when>
-            <xsl:when test="starts-with($code, 'C23')">̥́</xsl:when>
-            <xsl:when test="starts-with($code, 'C24')">̨́</xsl:when>
-            <xsl:when test="starts-with($code, 'C25')">̬</xsl:when>
-            <xsl:when test="starts-with($code, 'C26')">̈́</xsl:when>
-            <xsl:when test="starts-with($code, 'C27')"></xsl:when>
-            <xsl:when test="starts-with($code, 'C28')">̄̆</xsl:when>
-            <xsl:when test="starts-with($code, 'C29')">̧́</xsl:when>
-            <xsl:when test="starts-with($code, 'C30')">̣̍</xsl:when>
-            <xsl:when test="starts-with($code, 'C31')">̄̄</xsl:when>
-            <xsl:when test="starts-with($code, 'C32')">̋</xsl:when>
-            <xsl:when test="starts-with($code, 'C33')">̓́</xsl:when>
-            <xsl:when test="starts-with($code, 'C34')">̓́</xsl:when>
-        </xsl:choose>
-    </xsl:function>
-
-    <xsl:function name="trans:convert-text" as="xs:string">
-        <xsl:param name="code" as="xs:string?"/>
-        <xsl:param name="string" as="xs:string"/>
-        <xsl:choose>
-            <xsl:when test="not(trans:is-davor-font($code))">
-                <xsl:value-of select="$string"/>
+            <!-- Punctuation surrounding an accented glyph is not accented. -->
+            <xsl:when test="$font/@type != 'base' and matches($char, '[.,:;!?()*–—/''&quot;‘’“”\-]')">
+                <xsl:sequence select="$char"/>
             </xsl:when>
-            <xsl:when test="$code = ('C00C', 'C00R')">
-                <xsl:value-of select="trans:cyr($string)"/>
-            </xsl:when>
-            <xsl:when test="$code = 'C00L'">
-                <xsl:value-of select="trans:lat($string)"/>
-            </xsl:when>
-            <xsl:when test="$code = 'C00ST'">
-                <xsl:value-of select="trans:sla($string)"/>
+            <xsl:when test="$font/@type = 'individual'"/>
+            <xsl:when test="$font/@type = 'greek'">
+                <xsl:variable name="vowel" select="trans:lookup($greek-keys, $font/@letters, $char)"/>
+                <xsl:sequence select="if ($vowel) then concat($vowel, $font/@marks) else ()"/>
             </xsl:when>
             <xsl:when test="$code = 'C00G'">
-                <xsl:value-of select="trans:gre($string)"/>
-            </xsl:when>
-            <xsl:when test="matches($code, '^C0[1-9]ST$')">
-                <xsl:value-of
-                    select="if (matches($string, '^[\c]+$'))
-                            then trans:accentify($code, $string, trans:slavic-accent($code))
-                            else $string"
-                />
-            </xsl:when>
-            <xsl:when test="matches($code, '^C(0[1-9]|[12][0-9]|3[0-4])[CL]$')">
-                <xsl:value-of
-                    select="if (matches($string, '^[\c]+$'))
-                            then trans:accentify($code, $string, trans:cl-accent($code))
-                            else $string"
-                />
-            </xsl:when>
-            <xsl:when test="$code = 'C16G'">
-                <xsl:value-of
-                    select="replace(replace(replace(replace(replace($string, 'a', 'α̃'), 'h', 'η̃'), 'i', 'ι̃'), 'u', 'υ̃'), 'w', 'ω̃')"
-                />
-            </xsl:when>
-            <xsl:when test="$code = 'C17G'">
-                <xsl:value-of
-                    select="replace(replace(replace(replace(replace($string, 'a', 'α̑'), 'h', 'η̑'), 'i', 'ι̑'), 'u', 'υ̑'), 'w', 'ω̑')"
-                />
-            </xsl:when>
-            <xsl:when test="matches($code, '^C0[1-9]G$') or matches($code, '^C[1-2][0-58-9]G$')">
-                <xsl:variable name="greek">
-                    <xsl:value-of select="ext:node-set($greeks)/code[@name = $code]"/>
-                </xsl:variable>
-                <xsl:value-of
-                    select="if (matches($string, '^[\c]+$'))
-                            then translate($string, $latinica, $greek)
-                            else $string"
-                />
+                <xsl:sequence select="if (matches($char, '[‘’“”–—]')) then $char
+                    else trans:lookup($g-keys, $g-table, $char)"/>
             </xsl:when>
             <xsl:otherwise>
-                <xsl:value-of select="$string"/>
+                <xsl:variable name="table" select="if (ends-with($code, 'L')) then $l-table
+                    else if (ends-with($code, 'ST')) then $st-table else $c-table"/>
+                <xsl:variable name="base" select="trans:lookup($s-table, $table, $char)"/>
+                <xsl:sequence select="if (not($base)) then ()
+                    else if ($font/@marks and matches($base, '\p{L}')) then concat($base, $font/@marks)
+                    else $base"/>
             </xsl:otherwise>
         </xsl:choose>
     </xsl:function>
 
-    <xsl:template match="w:t" priority="10">
-        <xsl:variable name="code" select="trans:effective-font(.)"/>
-        <xsl:variable name="converted" select="trans:convert-text($code, string(.))"/>
+    <!-- Leave shared style definitions intact. Materialize converted fonts on
+         successful runs only, so an unresolved sibling can still inherit them. -->
+    <xsl:key name="style" match="w:styles/w:style" use="concat(@w:type, ':', @w:styleId)"/>
+    <xsl:variable name="styles" select="if ($styles-uri) then doc($styles-uri) else /"/>
+    <xsl:variable name="defaults" select="$styles//w:styles/w:docDefaults/w:rPrDefault/w:rPr/w:rFonts"/>
+    <xsl:variable name="default-character"
+        select="($styles//w:styles/w:style[@w:type='character' and @w:default=('1','true','on')])[1]"/>
+    <xsl:variable name="default-paragraph"
+        select="($styles//w:styles/w:style[@w:type='paragraph' and @w:default=('1','true','on')])[1]"/>
+    <xsl:variable name="slots" select="('ascii','hAnsi','eastAsia','cs')"/>
+
+    <xsl:function name="trans:chain" as="element(w:rFonts)*">
+        <xsl:param name="type" as="xs:string"/>
+        <xsl:param name="id" as="xs:string?"/>
+        <xsl:param name="seen" as="xs:string*"/>
+        <xsl:if test="$id and not($id = $seen)">
+            <xsl:variable name="s" select="key('style', concat($type, ':', $id), $styles)[1]"/>
+            <xsl:sequence select="$s/w:rPr/w:rFonts,
+                trans:chain($type, $s/w:basedOn/@w:val, ($seen, $id))"/>
+        </xsl:if>
+    </xsl:function>
+
+    <xsl:function name="trans:fonts" as="element(f)*">
+        <xsl:param name="run" as="element(w:r)"/>
+        <xsl:variable name="p" select="$run/ancestor::w:p[1]"/>
+        <xsl:variable name="cascade" select="(
+            $run/w:rPr/w:rFonts,
+            trans:chain('character', $run/w:rPr/w:rStyle/@w:val, ()),
+            trans:chain('character', $default-character/@w:styleId, ()),
+            trans:chain('paragraph', $p/w:pPr/w:pStyle/@w:val, ()),
+            trans:chain('paragraph', $default-paragraph/@w:styleId, ()),
+            $defaults)"/>
+        <xsl:for-each select="$slots">
+            <xsl:variable name="slot" select="."/>
+            <xsl:variable name="theme" select="if (.='cs') then 'cstheme' else concat(.,'Theme')"/>
+            <xsl:variable name="layer" select="$cascade[@w:*[local-name()=($slot,$theme)]][1]"/>
+            <xsl:variable name="attr" select="($layer/@w:*[local-name()=$theme],
+                                               $layer/@w:*[local-name()=$slot])[1]"/>
+            <xsl:if test="$attr">
+                <xsl:variable name="name" select="string($attr)"/>
+                <xsl:variable name="style" select="$layer/ancestor::w:style[1]"/>
+                <f slot="{$slot}" name="{$name}" origin="{if ($style) then
+                    concat($style/@w:type, ':', $style/@w:styleId)
+                    else if ($layer/ancestor::w:docDefaults) then 'defaults' else 'direct'}">
+                    <xsl:if test="matches($name, '^C[0-9]')">
+                        <xsl:attribute name="legacy">yes</xsl:attribute>
+                    </xsl:if>
+                    <xsl:if test="$definitions/font[@name = $name]">
+                        <xsl:attribute name="target" select="if (ends-with($name,'ST')) then $OCSFont else $mainFont"/>
+                    </xsl:if>
+                </f>
+            </xsl:if>
+        </xsl:for-each>
+    </xsl:function>
+
+    <xsl:function name="trans:slot" as="xs:string">
+        <xsl:param name="cp" as="xs:integer"/>
+        <xsl:param name="complex" as="xs:boolean"/>
+        <xsl:sequence select="if ($complex) then 'cs'
+            else if ($cp lt 128) then 'ascii'
+            else if (($cp ge 1424 and $cp le 2303) or ($cp ge 64336 and $cp le 65279)) then 'cs'
+            else if (($cp ge 11904 and $cp le 40959) or ($cp ge 44032 and $cp le 55203)
+                  or ($cp ge 65280 and $cp le 65519)) then 'eastAsia'
+            else 'hAnsi'"/>
+    </xsl:function>
+
+    <xsl:template name="inspect">
+        <xsl:param name="fonts" as="element(f)*"/>
+        <xsl:variable name="complex" select="exists(../w:rPr/*[self::w:cs or self::w:rtl]
+            [not(@w:val=('0','false','off'))])"/>
+        <xsl:variable name="chars" as="element(c)*">
+            <xsl:for-each select="string-to-codepoints(.)">
+                <xsl:variable name="slot" select="trans:slot(., $complex)"/>
+                <xsl:variable name="char" select="codepoints-to-string(.)"/>
+                <xsl:variable name="f" select="($fonts[@slot=$slot],
+                    $fonts[$slot=('ascii','hAnsi') and @slot=('ascii','hAnsi')])[1]"/>
+                <xsl:variable name="rule" select="$definitions/font[@name=$f/@name]"/>
+                <xsl:variable name="value" select="if (not($f/@legacy)) then $char
+                    else if ($rule) then trans:decode($rule, $char) else ()"/>
+                <c slot="{$f/@slot}" in="{$char}" out="{$value}"
+                    rule="{if (not($f/@legacy)) then 'ordinary'
+                      else if (not($rule)) then 'unknown-font'
+                      else if (not($value)) then 'unknown-glyph'
+                      else if ($rules/glyph[@font=$f/@name and @from=$char]) then 'glyph'
+                      else $rule/@type}"/>
+            </xsl:for-each>
+        </xsl:variable>
+        <t>
+            <xsl:if test="not(ancestor-or-self::*[@xml:space][1]/@xml:space='preserve')
+                and $fonts[@slot='ascii']/@name=('C00C','C00R') and matches(., '\n\s+')">
+                <xsl:attribute name="normalize">yes</xsl:attribute>
+            </xsl:if>
+            <xsl:for-each-group select="$chars" group-adjacent="concat(@slot,':',@rule)">
+                <span slot="{@slot}" rule="{@rule}" in="{string-join(current-group()/@in, '')}"
+                    out="{string-join(current-group()/@out, '')}"/>
+            </xsl:for-each-group>
+        </t>
+    </xsl:template>
+
+    <xsl:function name="trans:text" as="xs:string">
+        <xsl:param name="t" as="element(t)"/>
+        <xsl:variable name="s" select="string-join($t/span/@out, '')"/>
+        <xsl:sequence select="if ($t/@normalize) then replace($s, '\n\s+', ' ') else $s"/>
+    </xsl:function>
+
+    <xsl:key name="by-run" match="run" use="@id"/>
+    <xsl:variable name="plan" as="document-node()">
+        <xsl:document>
+            <report source-sha256="{$source-sha256}" converter-revision="{$converter-revision}" part="{$part-name}">
+                <xsl:for-each select="//w:r">
+                    <xsl:variable name="fonts" select="trans:fonts(.)"/>
+                    <xsl:variable name="texts" as="element(t)*">
+                        <xsl:if test="$fonts/@legacy">
+                            <xsl:for-each select="w:t">
+                                <xsl:call-template name="inspect">
+                                    <xsl:with-param name="fonts" select="$fonts"/>
+                                </xsl:call-template>
+                            </xsl:for-each>
+                        </xsl:if>
+                    </xsl:variable>
+                    <run id="{generate-id()}" index="{position()}" status="{
+                        if (not($fonts/@legacy)) then 'ordinary'
+                        else if ($texts/span[starts-with(@rule,'unknown-')]) then 'unresolved'
+                        else 'converted'}">
+                        <xsl:sequence select="$fonts, $texts"/>
+                    </run>
+                </xsl:for-each>
+            </report>
+        </xsl:document>
+    </xsl:variable>
+
+    <xsl:template match="/">
+        <xsl:if test="(some $t in ($c-table,$l-table,$st-table) satisfies string-length($t) != string-length($s-table))
+                or string-length($g-keys) != string-length($g-table)
+                or $rules/greek[string-length(@letters) != string-length($greek-keys)]
+                or $rules/glyph[not(@from) or string-length(@from) != 1 or not(@to) or @to = ('','?')]
+                or $rules/accent[not(string(@marks))]
+                or count(distinct-values($definitions/font/@name)) != count($definitions/font)">
+            <xsl:message terminate="yes">Invalid legacy conversion table.</xsl:message>
+        </xsl:if>
+        <xsl:if test="$report-uri">
+            <xsl:result-document href="{$report-uri}">
+                <xsl:apply-templates select="$plan/report" mode="report"/>
+            </xsl:result-document>
+        </xsl:if>
+        <xsl:variable name="issues" select="$plan/report/run[@status='unresolved']"/>
+        <xsl:if test="$issues">
+            <xsl:message terminate="{if ($strict) then 'yes' else 'no'}">
+                <xsl:value-of select="concat(count($issues), ' unresolved legacy run(s) in ', $part-name,
+                    '. First run: ', $issues[1]/@index, '. ',
+                    if ($strict) then 'Conversion blocked.' else 'Original text and formatting retained.')"/>
+            </xsl:message>
+        </xsl:if>
+        <xsl:apply-templates/>
+    </xsl:template>
+
+    <!-- A blocked run is all-or-nothing. Its trace must also show the
+         preserved input, including any otherwise convertible prefixes. -->
+    <xsl:template match="*" mode="report">
         <xsl:copy>
-            <xsl:apply-templates select="@*"/>
-            <xsl:value-of
-                select="if ($code = ('C00C', 'C00R') and not(@xml:space = 'preserve'))
-                        then replace($converted, '\n\s+', ' ')
-                        else $converted"
-            />
+            <xsl:copy-of select="@*"/>
+            <xsl:apply-templates select="*" mode="report"/>
         </xsl:copy>
     </xsl:template>
 
-    <xsl:template match="w:rFonts[matches(@w:ascii, '^C[0-9]') or matches(@w:hAnsi, '^C[0-9]')
-                                  or matches(@w:eastAsia, '^C[0-9]') or matches(@w:cs, '^C[0-9]')]"
-        priority="2">
+    <xsl:template match="run[@status='unresolved']/t/span" mode="report">
         <xsl:copy>
-            <xsl:apply-templates select="node()|@*"/>
+            <xsl:copy-of select="@* except @out"/>
+            <xsl:attribute name="out" select="@in"/>
         </xsl:copy>
     </xsl:template>
 
-    <xsl:template match="w:rFonts/@w:ascii[trans:is-supported-davor-font(.)]
-                       | w:rFonts/@w:hAnsi[trans:is-supported-davor-font(.)]
-                       | w:rFonts/@w:eastAsia[trans:is-supported-davor-font(.)]
-                       | w:rFonts/@w:cs[trans:is-supported-davor-font(.)]">
-        <xsl:attribute name="{name()}" namespace="{namespace-uri()}">
-            <xsl:value-of select="if (ends-with(., 'ST')) then $OCSFont else $mainFont"/>
-        </xsl:attribute>
+    <xsl:template match="w:r">
+        <xsl:variable name="record" select="key('by-run', generate-id(), $plan)"/>
+        <xsl:variable name="run" select="$record[@status='converted' and f/@target]"/>
+        <xsl:variable name="fonts" as="element(w:rFonts)?">
+            <xsl:if test="$run">
+                <w:rFonts>
+                    <xsl:copy-of select="w:rPr/w:rFonts/@* except w:rPr/w:rFonts/@w:*[local-name()=$run/f[@target]/@slot]"/>
+                    <xsl:for-each select="$run/f[@target]">
+                        <xsl:attribute name="w:{@slot}" select="@target"/>
+                    </xsl:for-each>
+                    <xsl:copy-of select="w:rPr/w:rFonts/node()"/>
+                </w:rFonts>
+            </xsl:if>
+        </xsl:variable>
+        <xsl:copy>
+            <xsl:copy-of select="@*"/>
+            <xsl:if test="$fonts and not(w:rPr)">
+                <w:rPr><xsl:sequence select="$fonts"/></w:rPr>
+            </xsl:if>
+            <!-- Text boxes can contain independent nested runs. -->
+            <xsl:apply-templates select="node()">
+                <xsl:with-param name="run" select="$run"/>
+                <xsl:with-param name="fonts" select="$fonts"/>
+            </xsl:apply-templates>
+        </xsl:copy>
     </xsl:template>
-    
-   <!-- this is to increase the size for Bukyvede font-->
-<!--    <xsl:template match="w:sz[@w:val=18][preceding-sibling::w:rFonts[@w:ascii='C00ST']]">
-        <w:sz w:val="20"></w:sz>
-    </xsl:template>-->
-    
-    <xsl:template match="w:rFonts[@w:hAnsi='Times New Roman']">
-        <xsl:element name="w:rFonts">
-            <xsl:attribute name="w:ascii">
-                <xsl:value-of select="$mainFont"></xsl:value-of>
-            </xsl:attribute>
-            <xsl:attribute name="w:hAnsi">
-                <xsl:value-of select="$mainFont"></xsl:value-of>
-            </xsl:attribute>
-        </xsl:element>    </xsl:template>
+
+    <xsl:template match="w:r/w:rPr">
+        <xsl:param name="fonts" as="element(w:rFonts)?"/>
+        <xsl:copy>
+            <xsl:copy-of select="@*"/>
+            <xsl:if test="not(w:rStyle or w:rFonts)">
+                <xsl:sequence select="$fonts"/>
+            </xsl:if>
+            <xsl:for-each select="node()">
+                <xsl:choose>
+                    <xsl:when test="self::w:rFonts and $fonts">
+                        <xsl:sequence select="$fonts"/>
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:copy-of select="."/>
+                        <xsl:if test="self::w:rStyle and not(../w:rFonts)">
+                            <xsl:sequence select="$fonts"/>
+                        </xsl:if>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:for-each>
+        </xsl:copy>
+    </xsl:template>
+
+    <xsl:template match="w:r/w:t">
+        <xsl:param name="run" as="element(run)?" select="()"/>
+        <xsl:variable name="i" select="count(preceding-sibling::w:t) + 1"/>
+        <xsl:copy>
+            <xsl:copy-of select="@*"/>
+            <xsl:choose>
+                <xsl:when test="$run"><xsl:value-of select="trans:text($run/t[$i])"/></xsl:when>
+                <xsl:otherwise><xsl:copy-of select="node()"/></xsl:otherwise>
+            </xsl:choose>
+        </xsl:copy>
+    </xsl:template>
 
     <xsl:template match="node()|@*">
         <xsl:copy>
             <xsl:apply-templates select="node()|@*"/>
         </xsl:copy>
     </xsl:template>
-
 </xsl:stylesheet>

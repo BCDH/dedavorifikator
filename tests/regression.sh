@@ -43,4 +43,6 @@ assert_xpath "string(($paragraph)[11]//*[local-name()='t'])" "А̀"
 assert_xpath "string(($paragraph)[12]//*[local-name()='t'])" "А̃"
 assert_xpath "string(($paragraph)[13]//*[local-name()='t'])" "ἀ"
 
+python3 -B "$root/tests/glyphs.py"
+
 echo "Regression tests passed."
