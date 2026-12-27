@@ -78,6 +78,7 @@ class GlyphTests(unittest.TestCase):
             ("C02L", "s, s ", "ś, ś "), ("C02L", "º", "ṛ́"),
             ("C02C", "›", "і́"), ("C00C", "aØ?", "ат?"), ("C00L", "Î", "ϑ"),
             ("C00ST", "0Ý»", "·ꙑ҂"), ("C19ST", " (", " ("),
+            ("C00ST", "Vilãskoı", "Вилъскоі"), ("Times New Roman", "ı", "ı"),
             ("C02C", "à, ", "я́, "), ("C05C", "e ", "е̄ "),
             ("C00L", "a\u0301", "á"), ("Cambria", "α Ж ѣ á", "α Ж ѣ á"),
             ("Times New Roman", "West Old Turkic", "West Old Turkic"), ("C00C", "", ""),
@@ -97,7 +98,7 @@ class GlyphTests(unittest.TestCase):
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
     def test_review_is_atomic_and_strict_blocks(self):
-        for font, raw in [("C00L", "\ue001"), ("C00ST", "Vilãskoı"), ("C99C", "k"),
+        for font, raw in [("C00L", "\ue001"), ("C00C", "ı"), ("C99C", "k"),
                           ("C01G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s")]:
             node = run(self.p, font, "a", raw)
             ET.SubElement(node.find(W + "rPr"), W + "i")

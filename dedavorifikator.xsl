@@ -175,6 +175,8 @@
             <!-- Special legacy slots. There is no general C5xC script conversion. -->
             <!-- PERSJ p. 134 uses C19ST on the opening parenthesis only. -->
             <glyph font="C19ST" from="(" to="("/>
+            <!-- PERSJ p. 143: historical decimal i (U+0456), distinct from C00ST i (и). -->
+            <glyph font="C00ST" from="ı" to="і"/>
             <glyph font="C02C" from="›" to="і́"/>
             <glyph font="C00G" from="â" to="ϝ"/>
             <glyph font="C37C" from="e" to="ệ"/>
