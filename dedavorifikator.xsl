@@ -42,7 +42,7 @@
                 <latin>!“#$%&amp;‘()*+,-./</latin>
                 <cyrillic>!“#$%&amp;'()*+,-./</cyrillic>
                 <old-cyrillic>!“≠×%№‘()*+,-./</old-cyrillic>
-                <greek>!“#$%?‘()*+,-./</greek>
+                <greek>!“#$%ϝ‘()*+,-./</greek>
             </range>
             <range start="48" end="63">
                 <source>0123456789:;&lt;=&gt;?</source>
@@ -56,21 +56,21 @@
                 <latin>ŽABCDEFGHIJKLMNO</latin>
                 <cyrillic>ЖАБЦДЕФГХИЈКЛМНО</cyrillic>
                 <old-cyrillic>ЖАБЦДЕФГХИЇКЛМНО</old-cyrillic>
-                <greek>?ΑΒΧΔΕΦΓΗΙῳΚΛΜΝΟ</greek>
+                <greek>¨ΑΒΧΔΕΦΓΗΙῳΚΛΜΝΟ</greek>
             </range>
             <range start="80" end="95">
                 <source>PQRSTUVWXYZ[\]^_</source>
                 <latin>PQRSTUVWXYZŠĐĆČ_</latin>
                 <cyrillic>ПЉРСТУВЊЏЏЗШЂЋЧ_</cyrillic>
                 <old-cyrillic>ПЉРСТУВЊЏЪꙀШЂЋЧ_</old-cyrillic>
-                <greek>ΠΘΡΣΤΥῃΩΞΨΖ[?]?_</greek>
+                <greek>ΠΘΡΣΤΥῃΩΞΨΖ[&#x1FEF;]&#x0311;_</greek>
             </range>
             <range start="96" end="111">
                 <source>`abcdefghijklmno</source>
                 <latin>žabcdefghijklmno</latin>
                 <cyrillic>жабцдефгхијклмно</cyrillic>
                 <old-cyrillic>жабцдефгхиїклмно</old-cyrillic>
-                <greek>?αβχδεφγηιςκλμνο</greek>
+                <greek>῾αβχδεφγηιςκλμνο</greek>
             </range>
             <range start="112" end="126">
                 <source>pqrstuvwxyz{|}~</source>
@@ -105,28 +105,28 @@
                 <latin>←→↑↓{¦C</latin>
                 <cyrillic>←→Ґґ{¦C</cyrillic>
                 <old-cyrillic>Чч???¦C</old-cyrillic>
-                <greek>←→↓↑{¦?</greek>
+                <greek>←→↓↑{¦C</greek>
             </range>
             <range start="169" end="179">
                 <source>©ª«¬&#x00AD;®¯°±²³</source>
                 <latin>¿†}¬-D⎺|‿‿ǯ</latin>
                 <cyrillic>Ѿѿ}¬-D⎺|‿‿ǯ</cyrillic>
                 <old-cyrillic>Ѿѿ????⎺|???</old-cyrillic>
-                <greek>ῼ?}¬-??|???</greek>
+                <greek>ῼ?}¬-?‾|???</greek>
             </range>
             <range start="180" end="189">
                 <source>´µ¶·¸¹º»¼½</source>
                 <latin>Ʒ'X·&lt;&gt;ṛṛ«»</latin>
                 <cyrillic>Ʒ'X·&lt;&gt;??«»</cyrillic>
                 <old-cyrillic>???НҤҥ?҂?ъ</old-cyrillic>
-                <greek>??··‹›?«»?</greek>
+                <greek>??··‹›?«»͵</greek>
             </range>
             <range start="190" end="207">
                 <source>¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏ</source>
                 <latin>¾˚DŁЬЪØÆŒI?ɱ?'ðŐϑ\</latin>
                 <cyrillic>.˚ЯЫЬЪЮЭЩІЙѪѦꙖѨѤѬѢ</cyrillic>
                 <old-cyrillic>ы?ЯЫЬЪЮЭЩІЙѪѦꙖѨѤѬѢ</old-cyrillic>
-                <greek>?˚?????|‖?????????</greek>
+                <greek>?˚⏓?‒?⏑|‖῝῍῎῞῏῟΅῾&#x1FFD;</greek>
             </range>
             <range start="208" end="220">
                 <source>ÐÑÒÓÔÕÖ×ØÙÚÛÜ</source>
@@ -140,7 +140,7 @@
                 <latin>Ý€LdłьъøæœVŋſə‚?őż‿</latin>
                 <cyrillic>Ё€Lяыьъюэщ?йѫѧꙗѩѥѭѣ</cyrillic>
                 <old-cyrillic>ꙑы?яыьъюэщ?йѫѧꙗѩѥѭѣ</old-cyrillic>
-                <greek>??÷↙ϡϝϛ??※ϑ?∀≅∴⊥≈≠≡</greek>
+                <greek>??÷↙ϡϝϛϘ?※ϑ϶∀≅∴⊥≈≠≡</greek>
             </range>
             <range start="241" end="253">
                 <source>ñòóôõö÷øùúûüý</source>
@@ -242,16 +242,26 @@
 
             <!-- Base-font readings that must not propagate into the accent rows.
                  Old Cyrillic, p. 4. Round Ze (56/122) differs from tailed Zemlya (90/57). -->
+            <glyph font="C00ST" from="1" to="˜"/>
             <glyph font="C00ST" from="2" to="჻"/>
             <glyph font="C00ST" from="3" to="⁖"/>
             <glyph font="C00ST" from="4" to="⁘"/>
             <glyph font="C00ST" from="5" to="⸭"/>
             <glyph font="C00ST" from="8" to="З"/>
             <glyph font="C00ST" from="z" to="з"/>
+            <glyph font="C00ST" from="›" to="і"/>
             <glyph font="C00ST" from="¥" to="⟨"/>
             <glyph font="C00ST" from="«" to="⟩"/>
             <glyph font="C00ST" from="¬" to="ᲅ"/>
             <glyph font="C00ST" from="&#x00AD;" to="-"/>
+            <!-- 49 is spacing. The left-shifted waves at 174 and 182 combine. -->
+            <glyph font="C00ST" from="®" to="&#x0303;"/>
+            <glyph font="C00ST" from="¯" to="‾"/>
+            <glyph font="C00ST" from="±" to="ф"/>
+            <glyph font="C00ST" from="µ" to="&#x0483;"/>
+            <glyph font="C00ST" from="¶" to="&#x0303;"/>
+            <glyph font="C00ST" from="º" to="(sic)"/>
+            <glyph font="C00ST" from="¼" to="&#x0487;"/>
             <!-- Round omega, Dzelo and fita. Their C00C counterparts differ. -->
             <glyph font="C00ST" from="Õ" to="Ѻ"/>
             <glyph font="C00ST" from="Ø" to="Ꙃ"/>
@@ -262,27 +272,39 @@
             <glyph font="C00ST" from="ı" to="і"/>
             <glyph font="C00ST" from="´" to="&#x0483;"/>
             <glyph font="C00ST" from="ç" to="&#x0308;"/>
-            <!-- C00ST slots 191 and 253 are width variants of fita (PERSJ pp. 482 and 74). -->
+            <glyph font="C00ST" from="÷" to="&#x0483;"/>
+            <!-- Lowercase fita variants at 191, 242, 251 and 253. -->
             <glyph font="C00ST" from="¿" to="ѳ"/>
+            <glyph font="C00ST" from="ò" to="ѳ"/>
+            <glyph font="C00ST" from="û" to="ѳ"/>
             <glyph font="C00ST" from="ý" to="ѳ"/>
             <glyph font="C00ST" from="ÿ" to="ѯ"/>
 
             <!-- Cyrillic and Latin, pp. 1–2. The single guillemets are separate from < and >. -->
             <glyph font="C00C" from="&amp;" to="№"/>
             <glyph font="C00C" from="'" to="‘"/>
+            <glyph font="C00C" from="¯" to="‾"/>
+            <glyph font="C00C" from="µ" to="&#x030D;"/>
             <glyph font="C00C" from="¸" to="‹"/>
             <glyph font="C00C" from="¹" to="›"/>
             <glyph font="C00C" from="º" to="р&#x0325;"/>
             <glyph font="C00C" from="»" to="р&#x0323;"/>
             <glyph font="C00C" from="ç" to="V"/>
             <glyph font="C00C" from="ÿ" to="ѯ"/>
+            <glyph font="C00L" from="¯" to="‾"/>
+            <glyph font="C00L" from="µ" to="&#x030D;"/>
             <glyph font="C00L" from="¸" to="‹"/>
             <glyph font="C00L" from="¹" to="›"/>
             <glyph font="C00L" from="È" to="Ŋ"/>
+            <glyph font="C00L" from="Ë" to="ˈ"/>
+            <glyph font="C00L" from="Ó" to="&gt;"/>
             <glyph font="C00L" from="Ô" to="Ş"/>
+            <glyph font="C00L" from="ë" to="ˌ"/>
             <glyph font="C00L" from="ì" to="i&#x032F;"/>
+            <glyph font="C00L" from="ó" to="&lt;"/>
             <glyph font="C00L" from="ô" to="ş"/>
             <glyph font="C00L" from="õ" to="ɑ"/>
+            <glyph font="C00L" from="ö" to="ɡ"/>
             <glyph font="C00C" from="ı" to="ı"/>
             <glyph font="C03C" from="ı" to="ı"/>
             <glyph font="C00L" from="ı" to="ı"/>
@@ -313,6 +335,12 @@
             <!-- Cedilla below, distinct from the ogonek in ę&#x0303;. -->
             <glyph font="C00L" from="&#xE009;" to="e&#x0327;&#x0303;"/>
             <glyph font="C02C" from="›" to="і&#x0301;"/>
+
+            <!-- Greek base font, p. 3. Slot 170 prints three hyphens.
+                 Slots 193 and 195 add an acute to the metrical signs at 194 and 196. -->
+            <glyph font="C00G" from="ª" to="---"/>
+            <glyph font="C00G" from="Á" to="‒&#x0301;"/>
+            <glyph font="C00G" from="Ã" to="⏑&#x0301;"/>
 
             <!-- Greek accent fonts -->
             <glyph font="C01G" from="J" to="ᾠ"/>

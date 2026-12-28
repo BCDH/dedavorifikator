@@ -117,6 +117,20 @@ class GlyphTests(unittest.TestCase):
             ("C00G", "ÐÑÒÓÔÕÖ×ØÙÚÛÜ", "⇔⇐⇑⇒⇓ϒ±×≤≥×∝∂"),
             ("C00G", "ßàáâãæçéêëìíîï", "÷↙ϡϝϛ※ϑ∀≅∴⊥≈≠≡"),
             ("C00G", "ñòóôõö÷øùúûü", "∅⊕⊗∇⟨⟩÷♣♦♥♠↔"),
+            # Keep dotless Latin i in C00C and decimal i in C00ST distinct.
+            ("C00C", "›¯aµ", "ı‾а\u030d"), ("C00L", "¯aµ", "‾a\u030d"),
+            ("C00L", "ËÓÛëóög", "ˈ>Ɵˌ<ɡg"),
+            ("C00ST", "1›a®¯±", "˜іа\u0303‾ф"),
+            ("C00ST", "aµa¶ºa¼", "а\u0483а\u0303(sic)а\u0487"),
+            ("C00ST", "òa÷û", "ѳа\u0483ѳ"),
+            # C00G spacing accents retain the exact Greek code points, even when
+            # Unicode normalization would turn varia into a backtick.
+            ("C00G", "&@\\a^\u0060", "ϝ¨\u1fefα\u0311\u1ffe"),
+            ("C00G", "§ª¯½", "C---‾͵"),
+            # Metrical signs are independent of any preceding vowel.
+            ("C00G", "ÀÁÂÃÄ", "⏓‒\u0301‒⏑\u0301⏑"),
+            ("C00G", "ÇÈÉÊËÌ", "\u1fdd\u1fcd\u1fce\u1fde\u1fcf\u1fdf"),
+            ("C00G", "ÍÎÏäè", "\u0385\u1ffe\u1ffdϘ϶"),
             # The shared rows must never substitute dictionary-specific editorial symbols.
             ("C00R", "#$&", "#$&"), ("C01C", "#$&", "#$&"), ("C01L", "#$&", "#$&"),
             # Base-only readings must not change similarly keyed accent glyphs.
@@ -128,7 +142,7 @@ class GlyphTests(unittest.TestCase):
             ("C00ST", "Vilãskoı", "Вилъскоі"), ("Times New Roman", "ı", "ı"),
             ("C00C", "`eravãıi", "жеравъıи"), ("C17G", "r", "\u03c1\u0311"),
             ("C00ST", "dh´ã", "дх\u0483ъ"),
-            ("C00ST", "pr›ççëtelâstvo", "прı\u0308\u0308ꙗтельство"),
+            ("C00ST", "pr›ççëtelâstvo", "прі\u0308\u0308ꙗтельство"),
             ("C00L", "ı", "ı"), ("C00G", "a¶b", "α·β"), ("C01G", "J", "ᾠ"),
             ("C00ST", ".ý.", ".ѳ."), ("C00ST", "ev¿i-", "евѳи-"),
             ("C00ST", "ev¿inâstvo", "евѳиньство"),
@@ -191,7 +205,10 @@ class GlyphTests(unittest.TestCase):
             ("C01L", "Ê"), ("C02L", "Ê"),
             # C00L repeats the filler at 190, 221 and 253. Other scripts use these slots.
             ("C00L", "¾"), ("C00L", "Ý"), ("C00L", "ý"),
-            ("C00L", "Ê"), ("C00G", "&"), ("C00G", "ý"), ("C00ST", "û"),
+            ("C00G", "ý"),
+            # Eight unidentified chart slots must still trigger review.
+            ("C00C", "Ÿ"), ("C00L", "Ê"), ("C00G", "å"),
+            ("C00ST", "£"), ("C00ST", "¤"), ("C00ST", "²"), ("C00ST", "³"), ("C00ST", "ß"),
         ]
         for font, raw in cases:
             node = run(self.p, font, "a", raw)
