@@ -101,8 +101,31 @@ class GlyphTests(unittest.TestCase):
                 self.assertEqual("".join(text(next(rows)) for _ in raw), expected)
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
+    def test_c00l_family_glyphs(self):
+        raw = "ęį\ue001\ue003\ue004\ue005\ue006\ue007\ue008\ue009"
+        expected = ["ę̃", "į̃", "ę̀", "ą̃", "ę̂", "ė̃", "ǯ́", "ö̀", "ų̃", "ȩ̃"]
+        styles = [(), ("i",), ("b",), ("b", "i")]
+        for style in styles:
+            for node in (run(self.p, "C00L", raw), run(self.p, "C00L", *raw)):
+                for flag in style:
+                    ET.SubElement(node.find(W + "rPr"), W + flag)
+        run(self.p, "Cambria", raw)
+        out = self.transform(strict=True)
+        rows = iter(out.iter(W + "r"))
+        for style in styles:
+            with self.subTest(style=style):
+                joined, split = next(rows), next(rows)
+                self.assertEqual(text(joined), "".join(expected))
+                self.assertEqual([t.text for t in split.findall(W + "t")], expected)
+                for node in (joined, split):
+                    self.assertEqual(fonts(node), {"ascii": "Cambria", "hAnsi": "Cambria"})
+                    for flag in style:
+                        self.assertIsNotNone(node.find(W + "rPr/" + W + flag))
+        self.assertEqual(text(next(rows)), raw)
+        self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
+
     def test_review_is_atomic_and_strict_blocks(self):
-        for font, raw in [("C00L", "\ue001"), ("C00C", "ı"), ("C99C", "k"),
+        for font, raw in [("C00L", "\ue002"), ("C00C", "ı"), ("C99C", "k"),
                           ("C01G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s")]:
             node = run(self.p, font, "a", raw)
             ET.SubElement(node.find(W + "rPr"), W + "i")
@@ -158,7 +181,7 @@ class GlyphTests(unittest.TestCase):
         source = self.root / "source.docx"
         run(self.p, None, "A")
         run(self.p, "C07G", "i")
-        run(self.p, "C00L", "a\ue001")
+        run(self.p, "C00L", "a\ue002")
         styles = ET.Element(W+"styles")
         defaults = ET.SubElement(ET.SubElement(ET.SubElement(styles, W+"docDefaults"),
                                                W+"rPrDefault"), W+"rPr")
@@ -177,7 +200,7 @@ class GlyphTests(unittest.TestCase):
             self.assertEqual(result.returncode, status, result.stderr)
             with (dest / "review.tsv").open(encoding="utf-8", newline="") as f:
                 issue, = csv.DictReader(f, delimiter="\t")
-                self.assertEqual((issue["run"], issue["start"], issue["input_codes"]), ("3", "1", "U+E001"))
+                self.assertEqual((issue["run"], issue["start"], issue["input_codes"]), ("3", "1", "U+E002"))
             if mode == "strict":
                 self.assertEqual(list(dest.glob("*.docx")), [])
             else:
@@ -185,7 +208,7 @@ class GlyphTests(unittest.TestCase):
                     self.assertEqual(package.read("word/media/image.png"), b"unchanged")
                     self.assertEqual(package.read("word/styles.xml"), ET.tostring(styles))
                     doc = ET.fromstring(package.read("word/document.xml"))
-                    self.assertEqual([text(r) for r in doc.iter(W+"r")], ["А", "ἶ", "a\ue001"])
+                    self.assertEqual([text(r) for r in doc.iter(W+"r")], ["А", "ἶ", "a\ue002"])
             self.assertEqual(source.read_bytes(), raw)
 
     def test_bad_table_stops_before_output(self):

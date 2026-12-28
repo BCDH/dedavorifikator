@@ -182,6 +182,18 @@
             <glyph font="C00ST" from="ý" to="ѳ"/>
             <glyph font="C00ST" from="ÿ" to="ѯ"/>
             <glyph font="C00L" from="ı" to="ı"/>
+            <!-- PERSJ vol. I attests these C00L slots in italic. The mapping applies to all styles. -->
+            <glyph font="C00L" from="ę" to="ę̃"/>
+            <glyph font="C00L" from="į" to="į̃"/>
+            <glyph font="C00L" from="&#xE001;" to="ę̀"/>
+            <glyph font="C00L" from="&#xE003;" to="ą̃"/>
+            <glyph font="C00L" from="&#xE004;" to="ę̂"/>
+            <glyph font="C00L" from="&#xE005;" to="ė̃"/>
+            <glyph font="C00L" from="&#xE006;" to="ǯ́"/>
+            <glyph font="C00L" from="&#xE007;" to="ö̀"/>
+            <glyph font="C00L" from="&#xE008;" to="ų̃"/>
+            <!-- Cedilla below, distinct from the ogonek in ę̃. -->
+            <glyph font="C00L" from="&#xE009;" to="ȩ̃"/>
             <glyph font="C02C" from="›" to="і́"/>
             <glyph font="C00G" from="â" to="ϝ"/>
             <glyph font="C00G" from="¶" to="·"/>
