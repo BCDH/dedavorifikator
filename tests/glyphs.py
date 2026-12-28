@@ -81,6 +81,8 @@ class GlyphTests(unittest.TestCase):
             ("C00R", "œŒ", "«»"), ("C00L", "œŒ", "„“"),
             ("C00C", "#&œŒ", "✝◆„“"),
             ("C02C", "›", "і́"), ("C00C", "aØ?", "ат?"), ("C00L", "Î", "ϑ"),
+            ("C00L", "ƒ„", "ƒ„"), ("C00C", "ƒ„", "ƒ„"), ("C00R", "ƒ„", "ƒ„"),
+            ("C00ST", "ƒ„", "ꙿ„"), ("C01ST", "„", "„"), ("C00G", "ƒ„‰", "ƒ„["),
             ("C00ST", "0Ý»", "·ꙑ҂"), ("C19ST", " (", " ("),
             ("C00ST", "Vilãskoı", "Вилъскоі"), ("Times New Roman", "ı", "ı"),
             ("C00C", "`eravãıi", "жеравъıи"), ("C17G", "r", "\u03c1\u0311"),
@@ -222,6 +224,49 @@ class GlyphTests(unittest.TestCase):
                     doc = ET.fromstring(package.read("word/document.xml"))
                     self.assertEqual([text(r) for r in doc.iter(W+"r")], ["А", "ἶ", "a\ue002"])
             self.assertEqual(source.read_bytes(), raw)
+
+    def test_tracked_deletions_and_unsupported_word_content(self):
+        deletion = ET.SubElement(self.p, W+"del", {W+"id": "7", W+"author": "test"})
+        deleted = run(deletion, "C00C")
+        ET.SubElement(deleted, W+"delText").text = "grad"
+        mixed = run(self.p, "C00C", "A")
+        ET.SubElement(mixed, W+"delText").text = "B"
+        ET.SubElement(mixed, W+"t").text = "V"
+        ordinary = run(self.p, "Cambria")
+        ET.SubElement(ordinary, W+"sym", {W+"font": "Symbol", W+"char": "F061"})
+        ET.SubElement(run(self.p, None), W+"sym", {W+"font": "C00C", W+"char": "F061"})
+        for tag in ("instrText", "delInstrText"):
+            ET.SubElement(run(self.p, "C00C", "A"), W+tag).text = " REF name "
+        ET.SubElement(run(self.p, "C00L", "a"), W+"delText").text = "\ue002"
+
+        out = self.transform()
+        self.assertEqual(out.find(".//"+W+"del").attrib, deletion.attrib)
+        rows = list(out.iter(W+"r"))
+        self.assertEqual(rows[0].find(W+"delText").text, "град")
+        self.assertEqual(fonts(rows[0])["ascii"], "Cambria")
+        self.assertEqual([n.text for n in rows[1] if n.tag != W+"rPr"], ["А", "Б", "В"])
+        self.assertEqual([r.get("status") for r in self.report],
+                         ["converted", "converted", "ordinary"] + ["unresolved"] * 4)
+        self.assertEqual(list(map(same_tree, rows[2:])),
+                         list(map(same_tree, list(self.doc.iter(W+"r"))[2:])))
+        self.transform(strict=True, blocked=True)
+
+        source = self.root / "tracked.docx"
+        with zipfile.ZipFile(source, "w") as package:
+            package.writestr("word/document.xml", ET.tostring(self.doc))
+        dest = self.root / "strict"
+        result = subprocess.run([sys.executable, str(XSL.parent/"tools"/"convert_docx.py"),
+                                 str(source), str(dest), "--verify"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertFalse(list(dest.glob("*.docx")))
+        with (dest/"review.tsv").open(encoding="utf-8", newline="") as f:
+            issues = list(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual([(r["element"], r["rule"], r["input"]) for r in issues], [
+            ("sym", "unknown-symbol", "F061"), ("instrText", "unknown-field", " REF name "),
+            ("delInstrText", "unknown-field", " REF name "), ("delText", "unknown-glyph", "\ue002")])
+        with (dest/"spans.tsv").open(encoding="utf-8", newline="") as f:
+            first = next(csv.DictReader(f, delimiter="\t"))
+        self.assertEqual((first["element"], first["output"]), ("delText", "град"))
 
     def test_bad_table_stops_before_output(self):
         run(self.p, "C07G", "i")

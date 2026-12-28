@@ -27,7 +27,7 @@
     <xsl:variable name="s80-95">PQRSTUVWXYZ[\]^_</xsl:variable>
     <xsl:variable name="s96-111">`abcdefghijklmno</xsl:variable>
     <xsl:variable name="s112-126">pqrstuvwxyz{|}~</xsl:variable>
-    <xsl:variable name="s130-140">‚„„…†‡ˆ‰Š‹Œ</xsl:variable>
+    <xsl:variable name="s130-140">‚ƒ„…†‡ˆ‰Š‹Œ</xsl:variable>
     <xsl:variable name="s145-156">‘’“”•–—˜™š›œ</xsl:variable>
     <xsl:variable name="s159">Ÿ</xsl:variable>
     <xsl:variable name="s161-167">¡¢£¤¥¦§</xsl:variable>
@@ -51,7 +51,7 @@
     <xsl:variable name="l80-95">PQRSTUVWXYZŠĐĆČ_</xsl:variable>
     <xsl:variable name="l96-111">žabcdefghijklmno</xsl:variable>
     <xsl:variable name="l112-126">pqrstuvwxyzšđćč</xsl:variable>
-    <xsl:variable name="l130-140">‚„„…†§ˆ[]~“</xsl:variable>
+    <xsl:variable name="l130-140">‚ƒ„…†§ˆ[]~“</xsl:variable>
     <xsl:variable name="l145-156">‘’“”•–—˜™£×„</xsl:variable>
     <xsl:variable name="l159">ß</xsl:variable>
     <xsl:variable name="l161-167">←→↑↓{¦C</xsl:variable>
@@ -71,7 +71,7 @@
     <xsl:variable name="c80-95">ПЉРСТУВЊЏЏЗШЂЋЧ_</xsl:variable>
     <xsl:variable name="c96-111">жабцдефгхијклмно</xsl:variable>
     <xsl:variable name="c112-126">пљрстувњџџзшђћч</xsl:variable>
-    <xsl:variable name="c130-140">‚„„…†§ˆ[]~“</xsl:variable>
+    <xsl:variable name="c130-140">‚ƒ„…†§ˆ[]~“</xsl:variable>
     <xsl:variable name="c145-156">‘’“”•–—˜™іı„</xsl:variable>
     <xsl:variable name="c159">?</xsl:variable>
     <xsl:variable name="c161-167">←→Ґґ{¦C</xsl:variable>
@@ -205,6 +205,10 @@
             <!-- Cedilla below, distinct from the ogonek in ę̃. -->
             <glyph font="C00L" from="&#xE009;" to="ȩ̃"/>
             <glyph font="C02C" from="›" to="і́"/>
+            <!-- C00 fontovi.pdf p. 3, slots 131, 132 and 137, outside the Greek ASCII rows. -->
+            <glyph font="C00G" from="ƒ" to="ƒ"/>
+            <glyph font="C00G" from="„" to="„"/>
+            <glyph font="C00G" from="‰" to="["/>
             <glyph font="C00G" from="â" to="ϝ"/>
             <glyph font="C00G" from="¶" to="·"/>
             <glyph font="C01G" from="J" to="ᾠ"/>
@@ -402,7 +406,7 @@
                       else $rule/@type}"/>
             </xsl:for-each>
         </xsl:variable>
-        <t>
+        <t element="{local-name()}">
             <xsl:if test="not(ancestor-or-self::*[@xml:space][1]/@xml:space='preserve')
                 and $fonts[@slot='ascii']/@name=('C00C','C00R') and matches(., '\n\s+')">
                 <xsl:attribute name="normalize">yes</xsl:attribute>
@@ -426,9 +430,22 @@
             <report source-sha256="{$source-sha256}" converter-revision="{$converter-revision}" part="{$part-name}">
                 <xsl:for-each select="//w:r">
                     <xsl:variable name="fonts" select="trans:fonts(.)"/>
-                    <xsl:variable name="texts" as="element(t)*">
+                    <!-- Symbol codes have their own font. Field instructions are not prose.
+                         Keep the entire run intact if it needs either kind of review. -->
+                    <xsl:variable name="issues" as="element(issue)*">
+                        <xsl:for-each select="w:sym[matches(@w:font, '^C[0-9]')]">
+                            <issue element="sym" rule="unknown-symbol" font="{@w:font}" in="{@w:char}"/>
+                        </xsl:for-each>
                         <xsl:if test="$fonts/@legacy">
-                            <xsl:for-each select="w:t">
+                            <xsl:for-each select="w:instrText | w:delInstrText">
+                                <issue element="{local-name()}" rule="unknown-field"
+                                    font="{string-join(distinct-values($fonts[@legacy]/@name), ' ')}" in="{.}"/>
+                            </xsl:for-each>
+                        </xsl:if>
+                    </xsl:variable>
+                    <xsl:variable name="texts" as="element(t)*">
+                        <xsl:if test="$fonts/@legacy or $issues">
+                            <xsl:for-each select="w:t | w:delText">
                                 <xsl:call-template name="inspect">
                                     <xsl:with-param name="fonts" select="$fonts"/>
                                 </xsl:call-template>
@@ -436,10 +453,10 @@
                         </xsl:if>
                     </xsl:variable>
                     <run id="{generate-id()}" index="{position()}" status="{
-                        if (not($fonts/@legacy)) then 'ordinary'
-                        else if ($texts/span[starts-with(@rule,'unknown-')]) then 'unresolved'
-                        else 'converted'}">
-                        <xsl:sequence select="$fonts, $texts"/>
+                        if ($issues or $texts/span[starts-with(@rule,'unknown-')]) then 'unresolved'
+                        else if ($fonts/@legacy) then 'converted'
+                        else 'ordinary'}">
+                        <xsl:sequence select="$fonts, $issues, $texts"/>
                     </run>
                 </xsl:for-each>
             </report>
@@ -537,9 +554,9 @@
         </xsl:copy>
     </xsl:template>
 
-    <xsl:template match="w:r/w:t">
+    <xsl:template match="w:r/w:t | w:r/w:delText">
         <xsl:param name="run" as="element(run)?" select="()"/>
-        <xsl:variable name="i" select="count(preceding-sibling::w:t) + 1"/>
+        <xsl:variable name="i" select="count(preceding-sibling::*[self::w:t or self::w:delText]) + 1"/>
         <xsl:copy>
             <xsl:copy-of select="@*"/>
             <xsl:choose>

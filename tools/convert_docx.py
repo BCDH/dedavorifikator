@@ -16,7 +16,7 @@ from pathlib import Path
 XSL = Path(__file__).resolve().parents[1] / "dedavorifikator.xsl"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 FIELDS = ("part", "paragraph", "run", "text_node", "start", "end", "status", "slot",
-          "font", "origin", "rule", "input", "output", "input_codes", "output_codes", "context")
+          "font", "origin", "rule", "input", "output", "input_codes", "output_codes", "context", "element")
 
 
 def digest(path):
@@ -37,6 +37,11 @@ def require(condition, detail):
         raise ValueError(detail)
 
 
+def text_nodes(run):
+    """Keep Word's document order, including text from tracked deletions."""
+    return [node for node in run if node.tag in (W+"t", W+"delText")]
+
+
 def audit(part, source, result, report, spans, issues, totals):
     """Match the transform's plan to the actual serialized input and output."""
     runs = list(source.iter(W+"r"))
@@ -49,13 +54,13 @@ def audit(part, source, result, report, spans, issues, totals):
         status = plan.get("status")
         totals[status] += 1
         fonts = {f.get("slot"): f for f in plan.findall("f")}
-        old, new = run.findall(W+"t"), after.findall(W+"t")
+        old, new = text_nodes(run), text_nodes(after)
         require(len(old) == len(new), f"{where}: text node count changed")
         if status != "ordinary":
             require(len(old) == len(plan.findall("t")), f"{where}: incomplete trace")
         if status == "unresolved":
             # Other runs inside a text box are audited independently.
-            for tag in ("rPr", "t"):
+            for tag in ("rPr", "t", "delText", "sym", "instrText", "delInstrText"):
                 require(list(map(structure, run.findall(W+tag))) ==
                         list(map(structure, after.findall(W+tag))), f"{where}: unresolved run changed")
         if status == "converted":
@@ -67,10 +72,21 @@ def audit(part, source, result, report, spans, issues, totals):
         context = ""
         if status == "unresolved":
             context = "".join(t.text or "" for r in runs[max(0, i-6):i+5]
-                              if paragraphs.get(r) == paragraphs.get(run) for t in r.findall(W+"t"))
+                              if paragraphs.get(r) == paragraphs.get(run) for t in text_nodes(r))
+            for issue in plan.findall("issue"):
+                value = issue.get("in")
+                element = issue.get("element")
+                # w:sym/@w:char is a font-specific hex slot, not Unicode text.
+                points = "" if element == "sym" else codes(value)
+                row = [part, paragraphs.get(run, ""), i, "", "", "", status, "",
+                       issue.get("font"), "", issue.get("rule"), value, value, points,
+                       points, context, element]
+                spans.writerow(row)
+                issues.writerow(row)
         for j, (a, b) in enumerate(zip(old, new), 1):
             raw, actual = a.text or "", b.text or ""
             require(not raw or actual, f"{where}: lost text")
+            require(a.tag == b.tag, f"{where}: changed text element")
             require(a.attrib == b.attrib, f"{where}: changed text attributes")
             require(actual.count("?") <= raw.count("?") and actual.count("\ufffd") <= raw.count("\ufffd"),
                     f"{where}: new placeholder")
@@ -81,6 +97,7 @@ def audit(part, source, result, report, spans, issues, totals):
                 require(raw == actual, f"{where}: ordinary text changed")
                 continue
             t = plan.findall("t")[j-1]
+            require(W+t.get("element") == a.tag, f"{where}: wrong text element in trace")
             pos, expected = 0, []
             for span in t:
                 slot = span.get("slot")
@@ -93,7 +110,7 @@ def audit(part, source, result, report, spans, issues, totals):
                     rule += "+indentation"
                 row = [part, paragraphs.get(run, ""), i, j, pos, pos+len(before), status,
                        slot, font.get("name", ""), font.get("origin", ""), rule, before,
-                       value, codes(before), codes(value), context]
+                       value, codes(before), codes(value), context, t.get("element")]
                 spans.writerow(row)
                 if rule.startswith("unknown-"):
                     issues.writerow(row)
