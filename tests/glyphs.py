@@ -271,8 +271,25 @@ class GlyphTests(unittest.TestCase):
     def test_bad_table_stops_before_output(self):
         run(self.p, "C07G", "i")
         sheet = self.root / "bad.xsl"
-        sheet.write_text(XSL.read_text(encoding="utf-8").replace("ἆ?ἦ", "ἆἦ"), encoding="utf-8")
-        self.assertIn("Invalid legacy conversion table", self.transform(blocked=True, sheet=sheet))
+        original = XSL.read_text(encoding="utf-8")
+        defects = {
+            "Unaligned character table": original.replace("ἆ?ἦ", "ἆἦ"),
+            # Two length errors cancel when only the assembled table is checked.
+            "Incorrect width": original.replace("ȚŰ＞Ș", "Ű＞Ș").replace("Ý€Ld", "Ý€Lda"),
+            "Duplicate source": original.replace("‚ƒ„…†‡", "‚„„…†‡"),
+            "Duplicate glyph": original.replace("</rules>", '<glyph font="C00ST" from="ÿ" to="X"/></rules>'),
+            "Invalid glyph": original.replace('from="ÿ" to="ѯ"', 'from="ÿ" to="?"'),
+            "Invalid or duplicate font": original.replace('codes="C01ST"', 'codes="C01ST C00C"'),
+            "Invalid combining marks": original.replace('codes="C01ST" marks="', 'codes="C01ST" marks="x'),
+        }
+        for error, content in defects.items():
+            with self.subTest(error=error):
+                self.assertNotEqual(original, content)
+                sheet.write_text(content, encoding="utf-8")
+                message = self.transform(blocked=True, sheet=sheet)
+                self.assertIn("Invalid legacy conversion table", message)
+                self.assertIn(error, message)
+                self.assertFalse((self.root / "report.xml").exists())
 
 
 if __name__ == "__main__":

@@ -463,15 +463,93 @@
         </xsl:document>
     </xsl:variable>
 
-    <xsl:template match="/">
-        <xsl:if test="(some $t in ($c-table,$l-table,$st-table) satisfies string-length($t) != string-length($s-table))
-                or string-length($g-keys) != string-length($g-table)
-                or $rules/greek[string-length(@letters) != string-length($greek-keys)]
-                or $rules/glyph[not(@from) or string-length(@from) != 1 or not(@to) or @to = ('','?')]
-                or $rules/accent[not(string(@marks))]
-                or count(distinct-values($definitions/font/@name)) != count($definitions/font)">
-            <xsl:message terminate="yes">Invalid legacy conversion table.</xsl:message>
+    <!-- Reject malformed tables before reporting or emitting any converted text. -->
+    <xsl:function name="trans:range-errors" as="xs:string?">
+        <xsl:param name="label" as="xs:string"/>
+        <xsl:param name="width" as="xs:integer"/>
+        <xsl:param name="columns" as="xs:string*"/>
+        <xsl:if test="some $column in $columns satisfies string-length($column) ne $width">
+            <xsl:sequence select="concat('Incorrect width in range ', $label, '.')"/>
         </xsl:if>
+    </xsl:function>
+
+    <xsl:template name="validate-mappings">
+        <xsl:variable name="errors" as="xs:string*">
+            <xsl:sequence select="trans:range-errors('extra', 6, ($sextra, $lextra, $cextra))"/>
+            <xsl:sequence select="trans:range-errors('33-47', 15,
+                ($s33-47, $l33-47, $c33-47, $st33-47, $g33-47))"/>
+            <xsl:sequence select="trans:range-errors('48-63', 16,
+                ($s48-63, $l48-63, $c48-63, $st48-63, $g48-63))"/>
+            <xsl:sequence select="trans:range-errors('64-79', 16,
+                ($s64-79, $l64-79, $c64-79, $st64-79, $g64-79))"/>
+            <xsl:sequence select="trans:range-errors('80-95', 16,
+                ($s80-95, $l80-95, $c80-95, $st80-95, $g80-95))"/>
+            <xsl:sequence select="trans:range-errors('96-111', 16,
+                ($s96-111, $l96-111, $c96-111, $st96-111, $g96-111))"/>
+            <xsl:sequence select="trans:range-errors('112-126', 15,
+                ($s112-126, $l112-126, $c112-126, $st112-126, $g112-126))"/>
+            <xsl:sequence select="trans:range-errors('130-140', 11,
+                ($s130-140, $l130-140, $c130-140, $st130-140))"/>
+            <xsl:sequence select="trans:range-errors('145-156', 12,
+                ($s145-156, $l145-156, $c145-156, $st145-156))"/>
+            <xsl:sequence select="trans:range-errors('159', 1,
+                ($s159, $l159, $c159, $st159))"/>
+            <xsl:sequence select="trans:range-errors('161-167', 7,
+                ($s161-167, $l161-167, $c161-167, $st161-167))"/>
+            <xsl:sequence select="trans:range-errors('169-179', 11,
+                ($s169-179, $l169-179, $c169-179, $st169-179))"/>
+            <xsl:sequence select="trans:range-errors('180-189', 10,
+                ($s180-189, $l180-189, $c180-189, $st180-189))"/>
+            <xsl:sequence select="trans:range-errors('190-207', 18,
+                ($s190-207, $l190-207, $c190-207, $st190-207))"/>
+            <xsl:sequence select="trans:range-errors('209-220', 12,
+                ($s209-220, $l209-220, $c209-220, $st209-220))"/>
+            <xsl:sequence select="trans:range-errors('221-239', 19,
+                ($s221-239, $l221-239, $c221-239, $st221-239))"/>
+            <xsl:sequence select="trans:range-errors('241-253', 13,
+                ($s241-253, $l241-253, $c241-253, $st241-253))"/>
+            <xsl:sequence select="trans:range-errors('255', 1,
+                ($s255, $l255, $c255, $st255))"/>
+            <xsl:for-each select="($s-table, $g-keys, $greek-keys)">
+                <xsl:if test="count(distinct-values(string-to-codepoints(.))) ne string-length(.)">
+                    <xsl:sequence select="'Duplicate source character.'"/>
+                </xsl:if>
+            </xsl:for-each>
+            <xsl:if test="(some $table in ($c-table, $l-table, $st-table)
+                            satisfies string-length($table) ne string-length($s-table))
+                          or string-length($g-keys) ne string-length($g-table)
+                          or $rules/greek[not(@letters) or string-length(@letters) ne string-length($greek-keys)]">
+                <xsl:sequence select="'Unaligned character table.'"/>
+            </xsl:if>
+            <xsl:if test="$rules/*[not(self::base or self::accent or self::greek or self::glyph)]
+                          or $rules/*[not(self::glyph) and not(normalize-space(@codes))]
+                          or $definitions/font[not(matches(@name, '^C[0-9]{2}([CLRG]|ST)$'))]
+                          or count(distinct-values($definitions/font/@name)) ne count($definitions/font)">
+                <xsl:sequence select="'Invalid or duplicate font definition.'"/>
+            </xsl:if>
+            <xsl:if test="$rules/accent[not(@marks)] or $rules/*[@marks and not(matches(@marks, '^\p{M}+$'))]">
+                <xsl:sequence select="'Invalid combining marks.'"/>
+            </xsl:if>
+            <!-- An exact override may shadow a shared slot, but never another override. -->
+            <xsl:for-each-group select="$rules/glyph" group-by="concat(@font, '/', @from)">
+                <xsl:if test="count(current-group()) gt 1">
+                    <xsl:sequence select="concat('Duplicate glyph ', current-grouping-key(), '.')"/>
+                </xsl:if>
+                <xsl:if test="not(@font = $definitions/font/@name) or string-length(@from) ne 1
+                              or not(normalize-space(@to)) or contains(@to, '?') or contains(@to, '&#xFFFD;')">
+                    <xsl:sequence select="concat('Invalid glyph ', current-grouping-key(), '.')"/>
+                </xsl:if>
+            </xsl:for-each-group>
+        </xsl:variable>
+        <xsl:if test="exists($errors)">
+            <xsl:message terminate="yes">
+                <xsl:value-of select="('Invalid legacy conversion table.', distinct-values($errors))" separator=" "/>
+            </xsl:message>
+        </xsl:if>
+    </xsl:template>
+
+    <xsl:template match="/">
+        <xsl:call-template name="validate-mappings"/>
         <xsl:if test="$report-uri">
             <xsl:result-document href="{$report-uri}">
                 <xsl:apply-templates select="$plan/report" mode="report"/>
