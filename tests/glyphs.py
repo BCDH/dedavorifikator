@@ -276,6 +276,8 @@ class GlyphTests(unittest.TestCase):
             "Unaligned character table": original.replace("ἆ?ἦ", "ἆἦ"),
             # Two length errors cancel when only the assembled table is checked.
             "Incorrect width": original.replace("ȚŰ＞Ș", "Ű＞Ș").replace("Ý€Ld", "Ý€Lda"),
+            "Incorrect columns": original.replace("<latin>ß</latin>", ""),
+            "Invalid slot numbers": original.replace('start="130" end="140"', 'start="116" end="126"'),
             "Duplicate source": original.replace("‚ƒ„…†‡", "‚„„…†‡"),
             "Duplicate glyph": original.replace("</rules>", '<glyph font="C00ST" from="ÿ" to="X"/></rules>'),
             "Invalid glyph": original.replace('from="ÿ" to="ѯ"', 'from="ÿ" to="?"'),
