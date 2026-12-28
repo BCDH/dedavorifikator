@@ -177,8 +177,15 @@
             <glyph font="C19ST" from="(" to="("/>
             <!-- PERSJ p. 143: historical decimal i (U+0456), distinct from C00ST i (и). -->
             <glyph font="C00ST" from="ı" to="і"/>
+            <!-- C00ST slots 191 and 253 are width variants of fita (PERSJ pp. 482 and 74). -->
+            <glyph font="C00ST" from="¿" to="ѳ"/>
+            <glyph font="C00ST" from="ý" to="ѳ"/>
+            <glyph font="C00ST" from="ÿ" to="ѯ"/>
+            <glyph font="C00L" from="ı" to="ı"/>
             <glyph font="C02C" from="›" to="і́"/>
             <glyph font="C00G" from="â" to="ϝ"/>
+            <glyph font="C00G" from="¶" to="·"/>
+            <glyph font="C01G" from="J" to="ᾠ"/>
             <glyph font="C37C" from="e" to="ệ"/>
             <glyph font="C37C" from="o" to="ộ"/>
             <glyph font="C37L" from="e" to="ệ"/>
