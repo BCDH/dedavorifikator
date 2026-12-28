@@ -185,6 +185,13 @@
             <glyph font="C00ST" from="ÿ" to="ѯ"/>
             <glyph font="C00C" from="ı" to="ı"/>
             <glyph font="C00L" from="ı" to="ı"/>
+            <glyph font="C00L" from="#" to="#"/>
+            <glyph font="C00L" from="&amp;" to="&amp;"/>
+            <glyph font="C00R" from="œ" to="«"/>
+            <glyph font="C00R" from="Œ" to="»"/>
+            <!-- Latin slot 186 has a ring below. Slot 187 retains the dot below. -->
+            <glyph font="C00L" from="º" to="r&#x0325;"/>
+            <glyph font="C02L" from="º" to="r&#x0325;&#x0301;"/>
             <!-- PERSJ vol. I attests these C00L slots in italic. The mapping applies to all styles. -->
             <glyph font="C00L" from="ę" to="ę̃"/>
             <glyph font="C00L" from="į" to="į̃"/>

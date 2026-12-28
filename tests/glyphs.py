@@ -75,7 +75,11 @@ class GlyphTests(unittest.TestCase):
             ("C66L", "u", "ū̃"), ("C70L", "o", "ǫ̋"),
             ("C06L", "er", "ěř"), ("C02L", "sn", "śń"), ("C11L", "st", "ṣṭ"),
             ("C05L", "ie", "īē"), ("C21L", "hh", "ḫḫ"),
-            ("C02L", "s, s ", "ś, ś "), ("C02L", "º", "ṛ́"),
+            ("C02L", "s, s ", "ś, ś "),
+            ("C00L", "º»", "r\u0325ṛ"), ("C02L", "º»", "r\u0325\u0301ṛ\u0301"),
+            ("C00L", "A#.B; # A & B", "A#.B; # A & B"),
+            ("C00R", "œŒ", "«»"), ("C00L", "œŒ", "„“"),
+            ("C00C", "#&œŒ", "✝◆„“"),
             ("C02C", "›", "і́"), ("C00C", "aØ?", "ат?"), ("C00L", "Î", "ϑ"),
             ("C00ST", "0Ý»", "·ꙑ҂"), ("C19ST", " (", " ("),
             ("C00ST", "Vilãskoı", "Вилъскоі"), ("Times New Roman", "ı", "ı"),
@@ -102,10 +106,10 @@ class GlyphTests(unittest.TestCase):
         out = self.transform(strict=True)
         rows = iter(out.iter(W + "r"))
         for font, raw, expected in cases:
+            joined, split = text(next(rows)), text(next(rows))
+            separate = "".join(text(next(rows)) for _ in raw)
             with self.subTest(font=font, raw=raw):
-                self.assertEqual(text(next(rows)), expected)
-                self.assertEqual(text(next(rows)), expected)
-                self.assertEqual("".join(text(next(rows)) for _ in raw), expected)
+                self.assertEqual((joined, split, separate), (expected,) * 3)
         self.assertEqual([text(row) for row in rows], ["г", "\u03c1\u0311", "дан"])
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
