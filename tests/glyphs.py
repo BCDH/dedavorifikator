@@ -73,6 +73,19 @@ class GlyphTests(unittest.TestCase):
             ("C34L", "e", "ė̃"), ("C51C", "e", "ẹ̄"), ("C53C", "e", "ẹ̃"),
             ("C55C", "ie", "ų̑ę̑"), ("C56C", "e", "ę̄"), ("C65L", "e,", "ė́,"),
             ("C66L", "u", "ū̃"), ("C70L", "o", "ǫ̋"),
+            # Additional capitals verified in the embedded accent fonts.
+            ("C01G", "U", "Υ\u0313"), ("C03G", "U", "Υ\u0313\u0301"),
+            ("C07G", "U", "Υ\u0313\u0342"), ("C12G", "I", "Ι\u0308\u0301"),
+            ("C16G", "H", "Η\u0303"), ("C22G", "U", "Υ\u0306"),
+            ("C17G", "AHIRUW", "Α\u0311Η\u0311Ι\u0311Ρ\u0311Υ\u0311Ω\u0311"),
+            ("C37L", "EO", "E\u0323\u0302O\u0323\u0302"),
+            ("C38L", "EO", "E\u0323\u0311O\u0323\u0311"),
+            ("C65L", "E", "E\u0307\u0301"), ("C66L", "U", "U\u0304\u0303"),
+            ("C70L", "O", "O\u0328\u030b"),
+            # Dotless i stays plain. The three symbols carry an acute only in C02.
+            ("C02L", "ıi", "ıi\u0301"), ("C10L", "ı", "ı"),
+            ("C02C", "‹", "~\u0301"), ("C00C", "‹", "~"),
+            ("C02L", "Ïï", "\u005c\u0301‿\u0301"), ("C00L", "Ïï", "\u005c‿"),
             ("C06L", "er", "ěř"), ("C02L", "sn", "śń"), ("C11L", "st", "ṣṭ"),
             ("C05L", "ie", "īē"), ("C21L", "hh", "ḫḫ"),
             ("C02L", "s, s ", "ś, ś "),
@@ -140,7 +153,7 @@ class GlyphTests(unittest.TestCase):
 
     def test_review_is_atomic_and_strict_blocks(self):
         for font, raw in [("C00L", "\ue002"), ("C00C", "\ue001"), ("C99C", "k"),
-                          ("C01G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s")]:
+                          ("C09G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s")]:
             node = run(self.p, font, "a", raw)
             ET.SubElement(node.find(W + "rPr"), W + "i")
             ET.SubElement(node, W + "noBreakHyphen")

@@ -244,6 +244,8 @@
             <!-- Latin and Cyrillic punctuation and letters -->
             <glyph font="C00C" from="ı" to="ı"/>
             <glyph font="C00L" from="ı" to="ı"/>
+            <glyph font="C02L" from="ı" to="ı"/>
+            <glyph font="C10L" from="ı" to="ı"/>
             <glyph font="C00L" from="#" to="#"/>
             <glyph font="C00L" from="&amp;" to="&amp;"/>
             <glyph font="C00R" from="œ" to="«"/>
@@ -251,6 +253,10 @@
             <!-- C00 fontovi.pdf p. 2. Slot 186 has a ring below. Slot 187 retains the dot. -->
             <glyph font="C00L" from="º" to="r&#x0325;"/>
             <glyph font="C02L" from="º" to="r&#x0325;&#x0301;"/>
+            <!-- The C02 glyphs for these symbols carry an acute as well. -->
+            <glyph font="C02C" from="‹" to="~&#x0301;"/>
+            <glyph font="C02L" from="Ï" to="\&#x0301;"/>
+            <glyph font="C02L" from="ï" to="‿&#x0301;"/>
 
             <!-- PERSJ vol. I attests these C00L slots in italic. The mapping applies to all styles. -->
             <glyph font="C00L" from="ę" to="ę&#x0303;"/>
@@ -275,21 +281,42 @@
             <glyph font="C01G" from="J" to="ᾠ"/>
             <glyph font="C17G" from="r" to="ρ&#x0311;"/>
 
-            <!-- Sparse accent fonts. Only the individual slots verified in print are supported. -->
+            <!-- Greek capitals verified in the PERSJ EPUB fonts. C09G U remains unverified. -->
+            <glyph font="C01G" from="U" to="Υ&#x0313;"/>
+            <glyph font="C03G" from="U" to="Υ&#x0313;&#x0301;"/>
+            <glyph font="C07G" from="U" to="Υ&#x0313;&#x0342;"/>
+            <glyph font="C12G" from="I" to="Ι&#x0308;&#x0301;"/>
+            <glyph font="C16G" from="H" to="Η&#x0303;"/>
+            <glyph font="C17G" from="A" to="Α&#x0311;"/>
+            <glyph font="C17G" from="H" to="Η&#x0311;"/>
+            <glyph font="C17G" from="I" to="Ι&#x0311;"/>
+            <glyph font="C17G" from="R" to="Ρ&#x0311;"/>
+            <glyph font="C17G" from="U" to="Υ&#x0311;"/>
+            <glyph font="C17G" from="W" to="Ω&#x0311;"/>
+            <glyph font="C22G" from="U" to="Υ&#x0306;"/>
+
+            <!-- Sparse accent fonts. Slots verified in print or in the PERSJ EPUB fonts. -->
             <glyph font="C37C" from="e" to="e&#x0323;&#x0302;"/>
             <glyph font="C37C" from="o" to="o&#x0323;&#x0302;"/>
             <glyph font="C37L" from="e" to="e&#x0323;&#x0302;"/>
             <glyph font="C37L" from="o" to="o&#x0323;&#x0302;"/>
+            <glyph font="C37L" from="E" to="E&#x0323;&#x0302;"/>
+            <glyph font="C37L" from="O" to="O&#x0323;&#x0302;"/>
             <glyph font="C38L" from="e" to="e&#x0323;&#x0311;"/>
             <glyph font="C38L" from="o" to="o&#x0323;&#x0311;"/>
+            <glyph font="C38L" from="E" to="E&#x0323;&#x0311;"/>
+            <glyph font="C38L" from="O" to="O&#x0323;&#x0311;"/>
             <glyph font="C51C" from="e" to="e&#x0323;&#x0304;"/>
             <glyph font="C53C" from="e" to="e&#x0323;&#x0303;"/>
             <glyph font="C55C" from="e" to="e&#x0328;&#x0311;"/>
             <glyph font="C55C" from="i" to="u&#x0328;&#x0311;"/>
             <glyph font="C56C" from="e" to="e&#x0328;&#x0304;"/>
             <glyph font="C65L" from="e" to="e&#x0307;&#x0301;"/>
+            <glyph font="C65L" from="E" to="E&#x0307;&#x0301;"/>
             <glyph font="C66L" from="u" to="u&#x0304;&#x0303;"/>
+            <glyph font="C66L" from="U" to="U&#x0304;&#x0303;"/>
             <glyph font="C70L" from="o" to="o&#x0328;&#x030B;"/>
+            <glyph font="C70L" from="O" to="O&#x0328;&#x030B;"/>
         </rules>
     </xsl:variable>
     <xsl:variable name="greek-keys" as="xs:string" select="'aehiouwrAEHIOUWR'"/>
