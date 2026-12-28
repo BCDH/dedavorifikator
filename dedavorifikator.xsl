@@ -243,9 +243,12 @@
 
             <!-- Latin and Cyrillic punctuation and letters -->
             <glyph font="C00C" from="ı" to="ı"/>
+            <glyph font="C03C" from="ı" to="ı"/>
             <glyph font="C00L" from="ı" to="ı"/>
             <glyph font="C02L" from="ı" to="ı"/>
             <glyph font="C10L" from="ı" to="ı"/>
+            <!-- Slot 245 uses Latin alpha, distinct from an ordinary italic a. -->
+            <glyph font="C01L" from="õ" to="ɑ&#x0300;"/>
             <glyph font="C00L" from="#" to="#"/>
             <glyph font="C00L" from="&amp;" to="&amp;"/>
             <glyph font="C00R" from="œ" to="«"/>
@@ -279,6 +282,8 @@
             <glyph font="C00G" from="â" to="ϝ"/>
             <glyph font="C00G" from="¶" to="·"/>
             <glyph font="C01G" from="J" to="ᾠ"/>
+            <glyph font="C01G" from="j" to="ς&#x0313;"/>
+            <glyph font="C01G" from="ı" to="ı"/>
             <glyph font="C17G" from="r" to="ρ&#x0311;"/>
 
             <!-- Greek capitals verified in the PERSJ EPUB fonts. C09G U remains unverified. -->
@@ -295,9 +300,12 @@
             <glyph font="C17G" from="W" to="Ω&#x0311;"/>
             <glyph font="C22G" from="U" to="Υ&#x0306;"/>
 
-            <!-- Sparse accent fonts. Slots verified in print or in the PERSJ EPUB fonts. -->
-            <glyph font="C37C" from="e" to="e&#x0323;&#x0302;"/>
-            <glyph font="C37C" from="o" to="o&#x0323;&#x0302;"/>
+            <!-- Sparse accent fonts. Decode by script even when the glyphs look alike.
+                 In C55C, italic и resembles Latin u, but its capital is И. -->
+            <glyph font="C37C" from="e" to="е&#x0323;&#x0302;"/>
+            <glyph font="C37C" from="o" to="о&#x0323;&#x0302;"/>
+            <glyph font="C37C" from="E" to="Е&#x0323;&#x0302;"/>
+            <glyph font="C37C" from="O" to="О&#x0323;&#x0302;"/>
             <glyph font="C37L" from="e" to="e&#x0323;&#x0302;"/>
             <glyph font="C37L" from="o" to="o&#x0323;&#x0302;"/>
             <glyph font="C37L" from="E" to="E&#x0323;&#x0302;"/>
@@ -306,11 +314,16 @@
             <glyph font="C38L" from="o" to="o&#x0323;&#x0311;"/>
             <glyph font="C38L" from="E" to="E&#x0323;&#x0311;"/>
             <glyph font="C38L" from="O" to="O&#x0323;&#x0311;"/>
-            <glyph font="C51C" from="e" to="e&#x0323;&#x0304;"/>
-            <glyph font="C53C" from="e" to="e&#x0323;&#x0303;"/>
-            <glyph font="C55C" from="e" to="e&#x0328;&#x0311;"/>
-            <glyph font="C55C" from="i" to="u&#x0328;&#x0311;"/>
-            <glyph font="C56C" from="e" to="e&#x0328;&#x0304;"/>
+            <glyph font="C51C" from="e" to="е&#x0323;&#x0304;"/>
+            <glyph font="C51C" from="E" to="Е&#x0323;&#x0304;"/>
+            <glyph font="C53C" from="e" to="е&#x0323;&#x0303;"/>
+            <glyph font="C53C" from="E" to="Е&#x0323;&#x0303;"/>
+            <glyph font="C55C" from="e" to="е&#x0328;&#x0311;"/>
+            <glyph font="C55C" from="i" to="и&#x0328;&#x0311;"/>
+            <glyph font="C55C" from="E" to="Е&#x0328;&#x0311;"/>
+            <glyph font="C55C" from="I" to="И&#x0328;&#x0311;"/>
+            <glyph font="C56C" from="e" to="е&#x0328;&#x0304;"/>
+            <glyph font="C56C" from="E" to="Е&#x0328;&#x0304;"/>
             <glyph font="C65L" from="e" to="e&#x0307;&#x0301;"/>
             <glyph font="C65L" from="E" to="E&#x0307;&#x0301;"/>
             <glyph font="C66L" from="u" to="u&#x0304;&#x0303;"/>

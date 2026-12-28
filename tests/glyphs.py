@@ -69,9 +69,18 @@ class GlyphTests(unittest.TestCase):
             ("C11G", "iu", "ϊϋ"), ("C18G", "au", "ᾱ́ῡ́"), ("C22G", "u", "ῠ"),
             ("C00G", "â", "ϝ"), ("C04G", "U", "Ὕ"), ("C01G", "O", "Ὀ"),
             ("C16G", "h", "η̃"), ("C17G", "a", "α̑"),
-            ("C37C", "eo", "ệộ"), ("C37L", "eo", "ệộ"), ("C38L", "eo", "ẹ̑ọ̑"),
-            ("C34L", "e", "ė̃"), ("C51C", "e", "ẹ̄"), ("C53C", "e", "ẹ̃"),
-            ("C55C", "ie", "ų̑ę̑"), ("C56C", "e", "ę̄"), ("C65L", "e,", "ė́,"),
+            # C-series letters stay Cyrillic even when the italic glyph looks Latin.
+            ("C37C", "eo", "\u0435\u0323\u0302\u043e\u0323\u0302"),
+            ("C37C", "EO", "\u0415\u0323\u0302\u041e\u0323\u0302"),
+            ("C51C", "eE", "\u0435\u0323\u0304\u0415\u0323\u0304"),
+            ("C53C", "eE", "\u0435\u0323\u0303\u0415\u0323\u0303"),
+            ("C55C", "eE", "\u0435\u0328\u0311\u0415\u0328\u0311"),
+            ("C55C", "iI", "\u0438\u0328\u0311\u0418\u0328\u0311"),
+            ("C56C", "eE", "\u0435\u0328\u0304\u0415\u0328\u0304"),
+            ("C01L", "õa", "\u0251\u0300a\u0300"), ("C03C", "ıi", "ıи\u030f"),
+            ("C01G", "jıi", "\u03c2\u0313ıἰ"), ("C00G", "ji", "ςι"),
+            ("C37L", "eo", "ệộ"), ("C38L", "eo", "ẹ̑ọ̑"),
+            ("C34L", "e", "ė̃"), ("C65L", "e,", "ė́,"),
             ("C66L", "u", "ū̃"), ("C70L", "o", "ǫ̋"),
             # Additional capitals verified in the embedded accent fonts.
             ("C01G", "U", "Υ\u0313"), ("C03G", "U", "Υ\u0313\u0301"),
@@ -118,6 +127,10 @@ class GlyphTests(unittest.TestCase):
         run(self.p, "C00C", "g")
         run(self.p, "C17G", "r")
         run(self.p, "C00C", "dan")
+        # PERSJ uses italic Cyrillic и for Latin u in this word. Preserve the font’s script.
+        run(self.p, "C00L", "obel")
+        vowel = run(self.p, "C55C", "i")
+        ET.SubElement(vowel.find(W + "rPr"), W + "i")
         out = self.transform(strict=True)
         rows = iter(out.iter(W + "r"))
         for font, raw, expected in cases:
@@ -125,7 +138,8 @@ class GlyphTests(unittest.TestCase):
             separate = "".join(text(next(rows)) for _ in raw)
             with self.subTest(font=font, raw=raw):
                 self.assertEqual((joined, split, separate), (expected,) * 3)
-        self.assertEqual([text(row) for row in rows], ["г", "\u03c1\u0311", "дан"])
+        self.assertEqual([text(row) for row in rows],
+                         ["г", "\u03c1\u0311", "дан", "obel", "\u0438\u0328\u0311"])
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
     def test_c00l_family_glyphs(self):
@@ -152,17 +166,21 @@ class GlyphTests(unittest.TestCase):
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
     def test_review_is_atomic_and_strict_blocks(self):
-        for font, raw in [("C00L", "\ue002"), ("C00C", "\ue001"), ("C99C", "k"),
-                          ("C09G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s")]:
+        cases = [
+            ("C00L", "\ue002"), ("C00C", "\ue001"), ("C99C", "k"),
+            ("C09G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s"),
+            ("C01L", "Ê"), ("C02L", "Ê"),
+        ]
+        for font, raw in cases:
             node = run(self.p, font, "a", raw)
             ET.SubElement(node.find(W + "rPr"), W + "i")
             ET.SubElement(node, W + "noBreakHyphen")
         result = self.transform()
         self.assertEqual(same_tree(result), same_tree(self.doc))
         self.assertTrue(all(s.get("out") == s.get("in") for s in self.report.iter("span")))
-        self.assertEqual([r.get("status") for r in self.report], ["unresolved"] * 7)
+        self.assertEqual([r.get("status") for r in self.report], ["unresolved"] * len(cases))
         self.assertIn("Conversion blocked", self.transform(blocked=True, strict=True))
-        self.assertEqual(len(ET.parse(self.root / "report.xml").getroot()), 7)
+        self.assertEqual(len(ET.parse(self.root / "report.xml").getroot()), len(cases))
 
     def test_font_slots_and_inheritance(self):
         styles = ET.SubElement(self.doc, W + "styles")
