@@ -79,6 +79,9 @@ class GlyphTests(unittest.TestCase):
             ("C02C", "›", "і́"), ("C00C", "aØ?", "ат?"), ("C00L", "Î", "ϑ"),
             ("C00ST", "0Ý»", "·ꙑ҂"), ("C19ST", " (", " ("),
             ("C00ST", "Vilãskoı", "Вилъскоі"), ("Times New Roman", "ı", "ı"),
+            ("C00C", "`eravãıi", "жеравъıи"), ("C17G", "r", "\u03c1\u0311"),
+            ("C00ST", "dh´ã", "дх\u0483ъ"),
+            ("C00ST", "pr›ççëtelâstvo", "прı\u0308\u0308ꙗтельство"),
             ("C00L", "ı", "ı"), ("C00G", "a¶b", "α·β"), ("C01G", "J", "ᾠ"),
             ("C00ST", ".ý.", ".ѳ."), ("C00ST", "ev¿i-", "евѳи-"),
             ("C00ST", "ev¿inâstvo", "евѳиньство"),
@@ -92,6 +95,10 @@ class GlyphTests(unittest.TestCase):
             run(self.p, font, *raw)
             for letter in raw:
                 run(self.p, font, letter)
+        # A Greek glyph keeps its script even between Cyrillic runs.
+        run(self.p, "C00C", "g")
+        run(self.p, "C17G", "r")
+        run(self.p, "C00C", "dan")
         out = self.transform(strict=True)
         rows = iter(out.iter(W + "r"))
         for font, raw, expected in cases:
@@ -99,6 +106,7 @@ class GlyphTests(unittest.TestCase):
                 self.assertEqual(text(next(rows)), expected)
                 self.assertEqual(text(next(rows)), expected)
                 self.assertEqual("".join(text(next(rows)) for _ in raw), expected)
+        self.assertEqual([text(row) for row in rows], ["г", "\u03c1\u0311", "дан"])
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
     def test_c00l_family_glyphs(self):
@@ -125,7 +133,7 @@ class GlyphTests(unittest.TestCase):
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
     def test_review_is_atomic_and_strict_blocks(self):
-        for font, raw in [("C00L", "\ue002"), ("C00C", "ı"), ("C99C", "k"),
+        for font, raw in [("C00L", "\ue002"), ("C00C", "\ue001"), ("C99C", "k"),
                           ("C01G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s")]:
             node = run(self.p, font, "a", raw)
             ET.SubElement(node.find(W + "rPr"), W + "i")
