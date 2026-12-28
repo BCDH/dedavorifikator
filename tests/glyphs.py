@@ -101,7 +101,26 @@ class GlyphTests(unittest.TestCase):
             ("C00L", "º»", "r\u0325ṛ"), ("C02L", "º»", "r\u0325\u0301ṛ\u0301"),
             ("C00L", "A#.B; # A & B", "A#.B; # A & B"),
             ("C00R", "œŒ", "«»"), ("C00L", "œŒ", "„“"),
-            ("C00C", "#&œŒ", "✝◆„“"),
+            # C00 fontovi.pdf pp. 1–4. Decode the printed symbols literally.
+            ("C00C", "#$&'œŒ", "#$№‘„“"), ("C00L", "#$&'", "#$&‘"),
+            ("C00G", "\"#$'_", "“#$‘_"), ("C00ST", "#$&'", "≠×№‘"),
+            ("C00C", "<>¸¹º»çÿ", "<>‹›р\u0325р\u0323Vѯ"),
+            ("C00L", "<>¸¹ÈÔôìõ", "<>‹›ŊŞşi\u032fɑ"),
+            ("C00ST", "23458zZ9", "჻⁖⁘⸭ЗзꙀꙁ"),
+            ("C00ST", "¥«¬\u00ad", "⟨⟩ᲅ-"),
+            ("C00ST", "ÕõØøÛ", "ѺѻꙂꙃѲ"), ("C00C", "ÕõØøÛ", "ѲѳтпѺ"),
+            # C00G includes both lowercase iotas and a different arrow order from C00L.
+            ("C00G", "~‚ƒ„…†‡ˆ‰Š‹Œ", "~‚ƒ„…†§ˆ[]~“"),
+            ("C00G", "‘’“”•–—˜™š›œŸ", "‘’“”•–—˜™ιι„ϕ"),
+            ("C00G", "¡¢£¤¥¦©«¬\u00ad°", "←→↓↑{¦ῼ}¬-|"),
+            ("C00G", "¶·¸¹»¼¿ÅÆ", "··‹›«»˚|‖"),
+            ("C00G", "ÐÑÒÓÔÕÖ×ØÙÚÛÜ", "⇔⇐⇑⇒⇓ϒ±×≤≥×∝∂"),
+            ("C00G", "ßàáâãæçéêëìíîï", "÷↙ϡϝϛ※ϑ∀≅∴⊥≈≠≡"),
+            ("C00G", "ñòóôõö÷øùúûü", "∅⊕⊗∇⟨⟩÷♣♦♥♠↔"),
+            # The shared rows must never substitute dictionary-specific editorial symbols.
+            ("C00R", "#$&", "#$&"), ("C01C", "#$&", "#$&"), ("C01L", "#$&", "#$&"),
+            # Base-only readings must not change similarly keyed accent glyphs.
+            ("C01ST", "z", "ꙁ\u0303"), ("C02L", "ô", "ș\u0301"),
             ("C02C", "›", "і́"), ("C00C", "aØ?", "ат?"), ("C00L", "Î", "ϑ"),
             ("C00L", "ƒ„", "ƒ„"), ("C00C", "ƒ„", "ƒ„"), ("C00R", "ƒ„", "ƒ„"),
             ("C00ST", "ƒ„", "ꙿ„"), ("C01ST", "„", "„"), ("C00G", "ƒ„‰", "ƒ„["),
@@ -170,6 +189,9 @@ class GlyphTests(unittest.TestCase):
             ("C00L", "\ue002"), ("C00C", "\ue001"), ("C99C", "k"),
             ("C09G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s"),
             ("C01L", "Ê"), ("C02L", "Ê"),
+            # C00L repeats the filler at 190, 221 and 253. Other scripts use these slots.
+            ("C00L", "¾"), ("C00L", "Ý"), ("C00L", "ý"),
+            ("C00L", "Ê"), ("C00G", "&"), ("C00G", "ý"), ("C00ST", "û"),
         ]
         for font, raw in cases:
             node = run(self.p, font, "a", raw)
