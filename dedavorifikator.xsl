@@ -18,15 +18,14 @@
 
     <!-- 2. Word fonts for converted text -->
     <xsl:variable name="main-font" as="xs:string" select="'Cambria'"/>
-    <xsl:variable name="old-cyrillic-font" as="xs:string" select="'Bukyvede'"/>
+    <xsl:param name="old-cyrillic-font" as="xs:string" select="'Monomakh'"/>
 
     <!-- 3. Base character mappings (C00 fontovi.pdf, pp. 1–4)
          The numbers are legacy font slots. Each column aligns with the source
          code points in its own range. A question mark reserves an unknown slot
          except at the literal question mark. Exact glyphs in section 6 win.
-         Latin and Cyrillic rows are shared with their accent fonts.
-         C00R uses the Cyrillic rows with its own quotation marks.
-         Leave editorial interpretation of #, $ and & to the source project. -->
+         The supplied TrueType faces also establish shared readings for
+         accent families. In particular 8/z are round Ze, not Zemlya. -->
     <xsl:variable name="ranges" as="element(ranges)">
         <ranges>
             <!-- Additional input characters outside the numbered ranges. -->
@@ -48,7 +47,7 @@
                 <source>0123456789:;&lt;=&gt;?</source>
                 <latin>0123456789:;&lt;=&gt;?</latin>
                 <cyrillic>0123456789:;&lt;=&gt;?</cyrillic>
-                <old-cyrillic>·?????єѥӡꙁ:;&lt;=&gt;?</old-cyrillic>
+                <old-cyrillic>·˜჻⁖⁘⸭єѥЗꙁ:;&lt;=&gt;?</old-cyrillic>
                 <greek>0123456789:;&lt;=&gt;?</greek>
             </range>
             <range start="64" end="79">
@@ -76,7 +75,7 @@
                 <source>pqrstuvwxyz{|}~</source>
                 <latin>pqrstuvwxyzšđćč</latin>
                 <cyrillic>пљрстувњџџзшђћч</cyrillic>
-                <old-cyrillic>пљрстувњџъꙁшђћч</old-cyrillic>
+                <old-cyrillic>пљрстувњџъзшђћч</old-cyrillic>
                 <greek>πθρστυᾳωξψζ{|}~</greek>
             </range>
             <range start="130" end="140">
@@ -109,51 +108,51 @@
             </range>
             <range start="169" end="179">
                 <source>©ª«¬&#x00AD;®¯°±²³</source>
-                <latin>¿†}¬-D⎺|‿‿ǯ</latin>
-                <cyrillic>Ѿѿ}¬-D⎺|‿‿ǯ</cyrillic>
-                <old-cyrillic>Ѿѿ????⎺|???</old-cyrillic>
+                <latin>¿†}¬-D‾|‿‿ǯ</latin>
+                <cyrillic>Ѿѿ}¬-D‾|‿‿ǯ</cyrillic>
+                <old-cyrillic>Ѿѿ????‾|???</old-cyrillic>
                 <greek>ῼ?}¬-?‾|???</greek>
             </range>
             <range start="180" end="189">
                 <source>´µ¶·¸¹º»¼½</source>
-                <latin>Ʒ'X·&lt;&gt;ṛṛ«»</latin>
-                <cyrillic>Ʒ'X·&lt;&gt;??«»</cyrillic>
+                <latin>Ʒ'X·‹›??«»</latin>
+                <cyrillic>Ʒ'X·‹›??«»</cyrillic>
                 <old-cyrillic>???НҤҥ?҂?ъ</old-cyrillic>
-                <greek>??··‹›?«»͵</greek>
+                <greek>??··‹›????</greek>
             </range>
             <range start="190" end="207">
                 <source>¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏ</source>
-                <latin>¾˚DŁЬЪØÆŒI?ɱ?'ðŐϑ\</latin>
+                <latin>?˚DŁЬЪØÆŒIŊɱ?'ðŐϑ\</latin>
                 <cyrillic>.˚ЯЫЬЪЮЭЩІЙѪѦꙖѨѤѬѢ</cyrillic>
-                <old-cyrillic>ы?ЯЫЬЪЮЭЩІЙѪѦꙖѨѤѬѢ</old-cyrillic>
+                <old-cyrillic>ыѳЯЫЬЪЮЭЩІЙѪѦꙖѨѤѬѢ</old-cyrillic>
                 <greek>?˚⏓?‒?⏑|‖῝῍῎῞῏῟΅῾&#x1FFD;</greek>
             </range>
             <range start="208" end="220">
                 <source>ÐÑÒÓÔÕÖ×ØÙÚÛÜ</source>
-                <latin>?ȚŰ＞Șʌʒ×ɔʃʔƟÇ</latin>
+                <latin>?ȚŰ&gt;Şʌʒ×ɔʃʔƟÇ</latin>
                 <cyrillic>?ѠЇЄꙊѲЅ×тѰЩѺѴ</cyrillic>
-                <old-cyrillic>?ѠЇЄꙊѲЅ×тѰЩѺѴ</old-cyrillic>
+                <old-cyrillic>?ѠЇЄꙊѺЅ×ꙂѰЩѲѴ</old-cyrillic>
                 <greek>⇔⇐⇑⇒⇓ϒ±×≤≥×∝∂</greek>
             </range>
             <range start="221" end="239">
                 <source>ÝÞßàáâãäåæçèéêëìíîï</source>
-                <latin>Ý€LdłьъøæœVŋſə‚?őż‿</latin>
-                <cyrillic>Ё€Lяыьъюэщ?йѫѧꙗѩѥѭѣ</cyrillic>
+                <latin>?€LdłьъøæœVŋſə‚?őż‿</latin>
+                <cyrillic>Ё€LяыьъюэщVйѫѧꙗѩѥѭѣ</cyrillic>
                 <old-cyrillic>ꙑы?яыьъюэщ?йѫѧꙗѩѥѭѣ</old-cyrillic>
                 <greek>??÷↙ϡϝϛϘ?※ϑ϶∀≅∴⊥≈≠≡</greek>
             </range>
             <range start="241" end="253">
                 <source>ñòóôõö÷øùúûüý</source>
-                <latin>țű＜ș?g÷ļņŗĭçý</latin>
+                <latin>țű&lt;şɑɡ÷ļņŗĭç?</latin>
                 <cyrillic>ѡїєꙋѳѕ÷пѱщѻѵё</cyrillic>
-                <old-cyrillic>ѡ?єꙋѻѕ?ꙃѱщ?ѵ?</old-cyrillic>
+                <old-cyrillic>ѡѳєꙋѻѕ?ꙃѱщѳѵѳ</old-cyrillic>
                 <greek>∅⊕⊗∇⟨⟩÷♣♦♥♠↔?</greek>
             </range>
             <range start="255" end="255">
                 <source>ÿ</source>
                 <latin>ÿ</latin>
-                <cyrillic>?</cyrillic>
-                <old-cyrillic>?</old-cyrillic>
+                <cyrillic>ѯ</cyrillic>
+                <old-cyrillic>ѯ</old-cyrillic>
                 <greek>?</greek>
             </range>
         </ranges>
@@ -169,8 +168,8 @@
         <rules>
             <base codes="C00L C00C C00R C00ST C00G"/>
 
-            <!-- 4. Accent fonts (C00 fontovi.pdf, pp. 5–6)
-                 Append these marks to each decoded letter in the listed fonts. -->
+            <!-- 4. Accent fonts (C00 fontovi.pdf, pp. 5–6).
+                 Section 9 handles slots that already have a lower mark. -->
             <accent codes="C01ST" marks="&#x0303;"/>           <!-- tilde -->
             <accent codes="C02ST" marks="&#x0313;"/>           <!-- comma above -->
             <accent codes="C03ST" marks="&#x030F;"/>           <!-- double grave -->
@@ -180,6 +179,7 @@
             <accent codes="C07ST" marks="&#x0301;"/>           <!-- acute -->
             <accent codes="C08ST" marks="&#x0313;&#x0301;"/>   <!-- comma above + acute -->
             <accent codes="C09ST" marks="&#x0483;"/>           <!-- titlo -->
+            <alphabet codes="C10ST" marks="&#x0313;&#x0300;"/> <!-- comma above + grave -->
             <accent codes="C01C C01L" marks="&#x0300;"/>       <!-- grave -->
             <accent codes="C02C C02L" marks="&#x0301;"/>       <!-- acute -->
             <accent codes="C03C C03L" marks="&#x030F;"/>       <!-- double grave -->
@@ -214,41 +214,78 @@
             <accent codes="C33C C33L" marks="&#x0313;&#x0301;"/><!-- comma above + acute -->
             <accent codes="C34C C34L" marks="&#x0307;&#x0303;"/><!-- dot above + tilde -->
 
-            <!-- 5. Greek accent fonts (C00 fontovi.pdf, p. 6)
-                 Columns follow $greek-keys, including O before U in both cases. -->
-            <greek codes="C01G" letters="ἀἐἠἰὀὐὠῤἈἘἨἸὈ?Ὠ?"/>
-            <greek codes="C02G" letters="ἁἑἡἱὁὑὡῥἉἙἩἹὉὙὩῬ"/>
-            <greek codes="C03G" letters="ἄἔἤἴὄὔὤ?ἌἜἬἼὌ?Ὤ?"/>
-            <greek codes="C04G" letters="ἅἕἥἵὅὕὥ?ἍἝἭἽὍὝὭ?"/>
-            <greek codes="C05G" letters="ἂἒἢἲὂὒὢ?ἊἚἪἺὊ?Ὢ?"/>
-            <greek codes="C06G" letters="ἃἓἣἳὃὓὣ?ἋἛἫἻὋὛὫ?"/>
-            <greek codes="C07G C09G" letters="ἆ?ἦἶ?ὖὦ?Ἆ?ἮἾ??Ὦ?"/>
-            <greek codes="C08G C10G" letters="ἇ?ἧἷ?ὗὧ?Ἇ?ἯἿ?ὟὯ?"/>
-            <greek codes="C11G" letters="???ϊ?ϋ?????Ϊ?Ϋ??"/>
-            <greek codes="C12G" letters="???ΐ?ΰ??????????"/>
-            <greek codes="C13G" letters="???ῒ?ῢ??????????"/>
-            <greek codes="C14G" letters="άέήίόύώ?ΆΈΉΊΌΎΏ?"/>
-            <greek codes="C15G" letters="ὰὲὴὶὸὺὼ?ᾺῈῊῚῸῪῺ?"/>
-            <greek codes="C16G" letters="α?ηι?υω?????????" marks="&#x0303;"/>
-            <greek codes="C17G" letters="α?ηι?υω?????????" marks="&#x0311;"/>
-            <greek codes="C18G" letters="ᾱ??ῑ?ῡ??Ᾱ??Ῑ?Ῡ??" marks="&#x0301;"/>
-            <greek codes="C19G" letters="ᾱ??ῑ?ῡ??Ᾱ??Ῑ?Ῡ??" marks="&#x0300;"/>
-            <greek codes="C20G" letters="ᾱ??ῑ?ῡ??Ᾱ??Ῑ?Ῡ??"/>
-            <greek codes="C22G" letters="?????ῠ??????????"/>
+            <!-- Additional alphabets verified against Davor's TrueType faces.
+                 Do not infer the contents of unreviewed symbol slots. -->
+            <alphabet codes="C27C C27L" marks="&#x035B;"/>           <!-- zigzag -->
+            <alphabet codes="C35C C35L" marks="&#x0306;&#x0301;"/>   <!-- breve + acute -->
+            <alphabet codes="C36C C36L" marks="&#x0311;&#x0301;"/>
+            <alphabet codes="C37C C37L" marks="&#x0323;&#x0302;"/>
+            <alphabet codes="C38C C38L C52C" marks="&#x0323;&#x0311;"/>
+            <alphabet codes="C39C C39L" marks="&#x030A;&#x0303;"/>
+            <alphabet codes="C40C C40L" marks="&#x0308;&#x0301;"/>
+            <alphabet codes="C41C" marks="&#x0304;&#x030C;"/>
+            <alphabet codes="C43C" marks="&#x0323;&#x030F;"/>
+            <alphabet codes="C44C" marks="&#x0323;&#x0300;"/>
+            <alphabet codes="C45C" marks="&#x0303;&#x0300;"/>
+            <alphabet codes="C46C" marks="&#x0325;&#x0300;"/>
+            <alphabet codes="C47C" marks="&#x0325;&#x030F;"/>
+            <alphabet codes="C48C" marks="&#x0325;&#x0311;"/>
+            <alphabet codes="C49C C68L" marks="&#x0325;&#x0304;"/>
+            <alphabet codes="C50C" marks="&#x0328;&#x0300;"/>
+            <alphabet codes="C51C" marks="&#x0323;&#x0304;"/>
+            <alphabet codes="C53C" marks="&#x0323;&#x0303;"/>
+            <alphabet codes="C54C" marks="&#x0328;&#x030F;"/>
+            <alphabet codes="C55C" marks="&#x0328;&#x0311;"/>
+            <alphabet codes="C56C" marks="&#x0328;&#x0304;"/>
+            <alphabet codes="C57L" marks="&#x0325;&#x0303;"/>
+            <alphabet codes="C58C" marks="&#x0324;"/>                 <!-- diaeresis below -->
+            <alphabet codes="C59C" marks="&#x0324;&#x0300;"/>
+            <alphabet codes="C60C" marks="&#x0324;&#x030F;"/>
+            <alphabet codes="C61C" marks="&#x0324;&#x0304;"/>
+            <alphabet codes="C62C" marks="&#x0324;&#x0311;"/>
+            <alphabet codes="C63C" marks="&#x0328;&#x0302;"/>
+            <alphabet codes="C65L" marks="&#x0307;&#x0301;"/>
+            <alphabet codes="C66L" marks="&#x0304;&#x0303;"/>
+            <alphabet codes="C67L" marks="&#x0325;&#x0304;&#x0306;"/>
+            <alphabet codes="C69L" marks="&#x0311;&#x0300;"/>
+            <alphabet codes="C70L" marks="&#x0328;&#x030B;"/>
+            <alphabet codes="C71L" marks="&#x030C;&#x030B;"/>
+            <alphabet codes="C72L" marks="&#x0330;"/>                 <!-- tilde below -->
+            <alphabet codes="C73C" marks="&#x0327;&#x0304;"/>
+            <alphabet codes="C74C" marks="&#x0324;&#x0301;"/>
+            <alphabet codes="C75C" marks="&#x0324;&#x0303;"/>
+            <alphabet codes="C76C" marks="&#x0323;&#x0306;"/>
+            <alphabet codes="C77C" marks="&#x0302;&#x0300;"/>
+            <alphabet codes="C78C" marks="&#x0302;&#x0301;"/>
+            <alphabet codes="C79C" marks="&#x0325;&#x030D;"/>
 
-            <!-- 6. Individual glyphs
-                 Each rule consumes one source character in one named font.
-                 These apply to all styles. No neighboring text is consulted. -->
+            <!-- 5. Greek accent fonts (printed chart p. 6 and supplied faces).
+                 Apply to the Greek alphabet, including v/V/J with iota subscript.
+                 The two shapes of perispomeni have the same Greek reading. -->
+            <greek codes="C01G" marks="&#x0313;"/>
+            <greek codes="C02G" marks="&#x0314;"/>
+            <greek codes="C03G" marks="&#x0313;&#x0301;"/>
+            <greek codes="C04G" marks="&#x0314;&#x0301;"/>
+            <greek codes="C05G" marks="&#x0313;&#x0300;"/>
+            <greek codes="C06G" marks="&#x0314;&#x0300;"/>
+            <greek codes="C07G C09G" marks="&#x0313;&#x0342;"/>
+            <greek codes="C08G C10G" marks="&#x0314;&#x0342;"/>
+            <greek codes="C11G" marks="&#x0308;"/>
+            <greek codes="C12G" marks="&#x0308;&#x0301;"/>
+            <greek codes="C13G" marks="&#x0308;&#x0300;"/>
+            <greek codes="C14G" marks="&#x0301;"/>
+            <greek codes="C15G" marks="&#x0300;"/>
+            <greek codes="C16G" marks="&#x0303;"/>
+            <greek codes="C17G" marks="&#x0311;"/>
+            <greek codes="C18G" marks="&#x0304;&#x0301;"/>
+            <greek codes="C19G" marks="&#x0304;&#x0300;"/>
+            <greek codes="C20G" marks="&#x0304;"/>
+            <greek codes="C21G" marks="&#x0323;"/>
+            <greek codes="C22G" marks="&#x0306;"/>
+            <greek codes="C23G" marks="&#x0325;"/>
 
-            <!-- Base-font readings that must not propagate into the accent rows.
-                 Old Cyrillic, p. 4. Round Ze (56/122) differs from tailed Zemlya (90/57). -->
-            <glyph font="C00ST" from="1" to="˜"/>
-            <glyph font="C00ST" from="2" to="჻"/>
-            <glyph font="C00ST" from="3" to="⁖"/>
-            <glyph font="C00ST" from="4" to="⁘"/>
-            <glyph font="C00ST" from="5" to="⸭"/>
-            <glyph font="C00ST" from="8" to="З"/>
-            <glyph font="C00ST" from="z" to="з"/>
+            <!-- 6. Individual glyphs. No neighboring text is consulted.
+                 Old Cyrillic, p. 4. -->
             <glyph font="C00ST" from="›" to="і"/>
             <glyph font="C00ST" from="¥" to="⟨"/>
             <glyph font="C00ST" from="«" to="⟩"/>
@@ -256,16 +293,11 @@
             <glyph font="C00ST" from="&#x00AD;" to="-"/>
             <!-- 49 is spacing. The left-shifted waves at 174 and 182 combine. -->
             <glyph font="C00ST" from="®" to="&#x0303;"/>
-            <glyph font="C00ST" from="¯" to="‾"/>
             <glyph font="C00ST" from="±" to="ф"/>
             <glyph font="C00ST" from="µ" to="&#x0483;"/>
             <glyph font="C00ST" from="¶" to="&#x0303;"/>
             <glyph font="C00ST" from="º" to="(sic)"/>
             <glyph font="C00ST" from="¼" to="&#x0487;"/>
-            <!-- Round omega, Dzelo and fita. Their C00C counterparts differ. -->
-            <glyph font="C00ST" from="Õ" to="Ѻ"/>
-            <glyph font="C00ST" from="Ø" to="Ꙃ"/>
-            <glyph font="C00ST" from="Û" to="Ѳ"/>
             <!-- PERSJ p. 134 uses C19ST on the opening parenthesis only. -->
             <glyph font="C19ST" from="(" to="("/>
             <!-- PERSJ p. 143 uses historical decimal i (U+0456), distinct from C00ST i (и). -->
@@ -273,50 +305,25 @@
             <glyph font="C00ST" from="´" to="&#x0483;"/>
             <glyph font="C00ST" from="ç" to="&#x0308;"/>
             <glyph font="C00ST" from="÷" to="&#x0483;"/>
-            <!-- Lowercase fita variants at 191, 242, 251 and 253. -->
-            <glyph font="C00ST" from="¿" to="ѳ"/>
-            <glyph font="C00ST" from="ò" to="ѳ"/>
-            <glyph font="C00ST" from="û" to="ѳ"/>
-            <glyph font="C00ST" from="ý" to="ѳ"/>
-            <glyph font="C00ST" from="ÿ" to="ѯ"/>
-
-            <!-- Cyrillic and Latin, pp. 1–2. The single guillemets are separate from < and >. -->
+            <!-- Cyrillic and Latin, pp. 1–2. C00R shares C00C's numeral sign
+                 and single guillemets, but has its own double guillemets. -->
             <glyph font="C00C" from="&amp;" to="№"/>
             <glyph font="C00C" from="'" to="‘"/>
-            <glyph font="C00C" from="¯" to="‾"/>
             <glyph font="C00C" from="µ" to="&#x030D;"/>
-            <glyph font="C00C" from="¸" to="‹"/>
-            <glyph font="C00C" from="¹" to="›"/>
-            <glyph font="C00C" from="º" to="р&#x0325;"/>
-            <glyph font="C00C" from="»" to="р&#x0323;"/>
-            <glyph font="C00C" from="ç" to="V"/>
-            <glyph font="C00C" from="ÿ" to="ѯ"/>
-            <glyph font="C00L" from="¯" to="‾"/>
+            <glyph font="C00R" from="&amp;" to="№"/>
+            <glyph font="C00R" from="'" to="’"/>
+            <glyph font="C00R" from="µ" to="&#x030D;"/>
+            <glyph font="C00R" from="œ" to="«"/>
+            <glyph font="C00R" from="Œ" to="»"/>
+            <glyph font="C00R" from="ı" to="ı"/>
             <glyph font="C00L" from="µ" to="&#x030D;"/>
-            <glyph font="C00L" from="¸" to="‹"/>
-            <glyph font="C00L" from="¹" to="›"/>
-            <glyph font="C00L" from="È" to="Ŋ"/>
             <glyph font="C00L" from="Ë" to="ˈ"/>
-            <glyph font="C00L" from="Ó" to="&gt;"/>
-            <glyph font="C00L" from="Ô" to="Ş"/>
             <glyph font="C00L" from="ë" to="ˌ"/>
-            <glyph font="C00L" from="ì" to="i&#x032F;"/>
-            <glyph font="C00L" from="ó" to="&lt;"/>
-            <glyph font="C00L" from="ô" to="ş"/>
-            <glyph font="C00L" from="õ" to="ɑ"/>
-            <glyph font="C00L" from="ö" to="ɡ"/>
             <glyph font="C00C" from="ı" to="ı"/>
             <glyph font="C03C" from="ı" to="ı"/>
             <glyph font="C00L" from="ı" to="ı"/>
             <glyph font="C02L" from="ı" to="ı"/>
             <glyph font="C10L" from="ı" to="ı"/>
-            <!-- Slot 245 uses Latin alpha, distinct from an ordinary italic a. -->
-            <glyph font="C01L" from="õ" to="ɑ&#x0300;"/>
-            <glyph font="C00R" from="œ" to="«"/>
-            <glyph font="C00R" from="Œ" to="»"/>
-            <!-- C00 fontovi.pdf p. 2. Slot 186 has a ring below. Slot 187 retains the dot. -->
-            <glyph font="C00L" from="º" to="r&#x0325;"/>
-            <glyph font="C02L" from="º" to="r&#x0325;&#x0301;"/>
             <!-- The C02 glyphs for these symbols carry an acute as well. -->
             <glyph font="C02C" from="‹" to="~&#x0301;"/>
             <glyph font="C02L" from="Ï" to="\&#x0301;"/>
@@ -342,59 +349,12 @@
             <glyph font="C00G" from="Á" to="‒&#x0301;"/>
             <glyph font="C00G" from="Ã" to="⏑&#x0301;"/>
 
-            <!-- Greek accent fonts -->
-            <glyph font="C01G" from="J" to="ᾠ"/>
-            <glyph font="C01G" from="j" to="ς&#x0313;"/>
+            <!-- PERSJ EPUB: retain dotless i and the attested decomposed capitals. -->
             <glyph font="C01G" from="ı" to="ı"/>
-            <glyph font="C17G" from="r" to="ρ&#x0311;"/>
-
-            <!-- Greek capitals verified in the PERSJ EPUB fonts. C09G U remains unverified. -->
-            <glyph font="C01G" from="U" to="Υ&#x0313;"/>
-            <glyph font="C03G" from="U" to="Υ&#x0313;&#x0301;"/>
-            <glyph font="C07G" from="U" to="Υ&#x0313;&#x0342;"/>
             <glyph font="C12G" from="I" to="Ι&#x0308;&#x0301;"/>
-            <glyph font="C16G" from="H" to="Η&#x0303;"/>
-            <glyph font="C17G" from="A" to="Α&#x0311;"/>
-            <glyph font="C17G" from="H" to="Η&#x0311;"/>
-            <glyph font="C17G" from="I" to="Ι&#x0311;"/>
-            <glyph font="C17G" from="R" to="Ρ&#x0311;"/>
-            <glyph font="C17G" from="U" to="Υ&#x0311;"/>
-            <glyph font="C17G" from="W" to="Ω&#x0311;"/>
             <glyph font="C22G" from="U" to="Υ&#x0306;"/>
-
-            <!-- Sparse accent fonts. Decode by script even when the glyphs look alike.
-                 In C55C, italic и resembles Latin u, but its capital is И. -->
-            <glyph font="C37C" from="e" to="е&#x0323;&#x0302;"/>
-            <glyph font="C37C" from="o" to="о&#x0323;&#x0302;"/>
-            <glyph font="C37C" from="E" to="Е&#x0323;&#x0302;"/>
-            <glyph font="C37C" from="O" to="О&#x0323;&#x0302;"/>
-            <glyph font="C37L" from="e" to="e&#x0323;&#x0302;"/>
-            <glyph font="C37L" from="o" to="o&#x0323;&#x0302;"/>
-            <glyph font="C37L" from="E" to="E&#x0323;&#x0302;"/>
-            <glyph font="C37L" from="O" to="O&#x0323;&#x0302;"/>
-            <glyph font="C38L" from="e" to="e&#x0323;&#x0311;"/>
-            <glyph font="C38L" from="o" to="o&#x0323;&#x0311;"/>
-            <glyph font="C38L" from="E" to="E&#x0323;&#x0311;"/>
-            <glyph font="C38L" from="O" to="O&#x0323;&#x0311;"/>
-            <glyph font="C51C" from="e" to="е&#x0323;&#x0304;"/>
-            <glyph font="C51C" from="E" to="Е&#x0323;&#x0304;"/>
-            <glyph font="C53C" from="e" to="е&#x0323;&#x0303;"/>
-            <glyph font="C53C" from="E" to="Е&#x0323;&#x0303;"/>
-            <glyph font="C55C" from="e" to="е&#x0328;&#x0311;"/>
-            <glyph font="C55C" from="i" to="и&#x0328;&#x0311;"/>
-            <glyph font="C55C" from="E" to="Е&#x0328;&#x0311;"/>
-            <glyph font="C55C" from="I" to="И&#x0328;&#x0311;"/>
-            <glyph font="C56C" from="e" to="е&#x0328;&#x0304;"/>
-            <glyph font="C56C" from="E" to="Е&#x0328;&#x0304;"/>
-            <glyph font="C65L" from="e" to="e&#x0307;&#x0301;"/>
-            <glyph font="C65L" from="E" to="E&#x0307;&#x0301;"/>
-            <glyph font="C66L" from="u" to="u&#x0304;&#x0303;"/>
-            <glyph font="C66L" from="U" to="U&#x0304;&#x0303;"/>
-            <glyph font="C70L" from="o" to="o&#x0328;&#x030B;"/>
-            <glyph font="C70L" from="O" to="O&#x0328;&#x030B;"/>
         </rules>
     </xsl:variable>
-    <xsl:variable name="greek-keys" as="xs:string" select="'aehiouwrAEHIOUWR'"/>
 
     <!-- Expand grouped declarations once. Fonts with only explicit glyphs
          cannot fall through to a general alphabet table. -->
@@ -404,7 +364,7 @@
                 <xsl:variable name="definition" select="."/>
                 <xsl:for-each select="tokenize(@codes, ' ')">
                     <font name="{.}" type="{local-name($definition)}">
-                        <xsl:copy-of select="$definition/(@marks | @letters)"/>
+                        <xsl:copy-of select="$definition/@marks"/>
                     </font>
                 </xsl:for-each>
             </xsl:for-each>
@@ -440,23 +400,23 @@
                     <xsl:sequence select="concat('Invalid slot numbers in range ', $label, '.')"/>
                 </xsl:if>
             </xsl:for-each>
-            <xsl:for-each select="($source-table, $greek-keys)">
-                <xsl:if test="count(distinct-values(string-to-codepoints(.))) ne string-length(.)">
-                    <xsl:sequence select="'Duplicate source character.'"/>
-                </xsl:if>
-            </xsl:for-each>
-            <xsl:if test="(some $table in ($cyrillic-table, $latin-table, $old-cyrillic-table, $greek-table)
-                            satisfies string-length($table) ne string-length($source-table))
-                          or $rules/greek[not(@letters) or string-length(@letters) ne string-length($greek-keys)]">
+            <xsl:if test="count(distinct-values(string-to-codepoints($source-table))) ne string-length($source-table)">
+                <xsl:sequence select="'Duplicate source character.'"/>
+            </xsl:if>
+            <xsl:if test="some $table in ($cyrillic-table, $latin-table, $old-cyrillic-table, $greek-table)
+                            satisfies string-length($table) ne string-length($source-table)">
                 <xsl:sequence select="'Unaligned character table.'"/>
             </xsl:if>
-            <xsl:if test="$rules/*[not(self::base or self::accent or self::greek or self::glyph)]
+            <xsl:if test="$rules/*[not(self::base or self::accent or self::alphabet or self::greek or self::glyph)]
                           or $rules/*[not(self::glyph) and not(normalize-space(@codes))]
                           or $font-definitions/font[not(matches(@name, '^C[0-9]{2}([CLRG]|ST)$'))]
+                          or $font-definitions/font[@type='greek' and not(ends-with(@name,'G'))]
+                          or $font-definitions/font[@type=('alphabet','accent') and not(matches(@name,'(C|L|ST)$'))]
                           or count(distinct-values($font-definitions/font/@name)) ne count($font-definitions/font)">
                 <xsl:sequence select="'Invalid or duplicate font definition.'"/>
             </xsl:if>
-            <xsl:if test="$rules/accent[not(@marks)] or $rules/*[@marks and not(matches(@marks, '^\p{M}+$'))]">
+            <xsl:if test="$rules/*[self::accent or self::alphabet or self::greek][not(@marks)]
+                          or $rules/*[@marks and not(matches(@marks, '^\p{M}+$'))]">
                 <xsl:sequence select="'Invalid combining marks.'"/>
             </xsl:if>
             <!-- An exact override may shadow a shared slot, but never another override. -->
@@ -482,34 +442,53 @@
          successful runs only, so an unresolved sibling can still inherit them. -->
     <xsl:key name="style" match="w:styles/w:style" use="concat(@w:type, ':', @w:styleId)"/>
     <xsl:variable name="styles" select="if ($styles-uri) then doc($styles-uri) else /"/>
-    <xsl:variable name="defaults" select="$styles//w:styles/w:docDefaults/w:rPrDefault/w:rPr/w:rFonts"/>
+    <xsl:variable name="defaults" select="$styles//w:styles/w:docDefaults/w:rPrDefault/w:rPr"/>
     <xsl:variable name="default-character"
         select="($styles//w:styles/w:style[@w:type='character' and @w:default=('1','true','on')])[1]"/>
     <xsl:variable name="default-paragraph"
         select="($styles//w:styles/w:style[@w:type='paragraph' and @w:default=('1','true','on')])[1]"/>
     <xsl:variable name="slots" select="('ascii','hAnsi','eastAsia','cs')"/>
 
-    <xsl:function name="trans:chain" as="element(w:rFonts)*">
+    <xsl:function name="trans:chain" as="element(w:rPr)*">
         <xsl:param name="type" as="xs:string"/>
         <xsl:param name="id" as="xs:string?"/>
         <xsl:param name="seen" as="xs:string*"/>
         <xsl:if test="$id and not($id = $seen)">
             <xsl:variable name="style" select="key('style', concat($type, ':', $id), $styles)[1]"/>
-            <xsl:sequence select="$style/w:rPr/w:rFonts,
+            <xsl:sequence select="$style/w:rPr,
                 trans:chain($type, $style/w:basedOn/@w:val, ($seen, $id))"/>
         </xsl:if>
     </xsl:function>
 
-    <xsl:function name="trans:fonts" as="element(f)*">
+    <!-- A style toggles bold/italic when enabled; direct formatting sets an
+         absolute value. Count a basedOn ancestor only once, even for cycles. -->
+    <xsl:function name="trans:toggle" as="xs:boolean">
+        <xsl:param name="run" as="element(w:r)"/>
+        <xsl:param name="inherited" as="element(w:rPr)*"/>
+        <xsl:param name="property" as="xs:string"/>
+        <xsl:variable name="direct" select="$run/w:rPr/w:*[local-name()=$property]"/>
+        <xsl:sequence select="if ($direct) then not($direct/@w:val=('0','false','off'))
+            else count($inherited/w:*[local-name()=$property][not(@w:val=('0','false','off'))]) mod 2 = 1"/>
+    </xsl:function>
+
+    <xsl:function name="trans:inherited" as="element(w:rPr)*">
         <xsl:param name="run" as="element(w:r)"/>
         <xsl:variable name="paragraph" select="$run/ancestor::w:p[1]"/>
-        <xsl:variable name="cascade" select="(
-            $run/w:rPr/w:rFonts,
-            trans:chain('character', $run/w:rPr/w:rStyle/@w:val, ()),
-            trans:chain('character', $default-character/@w:styleId, ()),
-            trans:chain('paragraph', $paragraph/w:pPr/w:pStyle/@w:val, ()),
-            trans:chain('paragraph', $default-paragraph/@w:styleId, ()),
+        <xsl:variable name="character-style" select="$run/w:rPr/w:rStyle/@w:val"/>
+        <xsl:variable name="paragraph-style" select="$paragraph/w:pPr/w:pStyle/@w:val"/>
+        <xsl:sequence select="(
+            trans:chain('character', if (key('style', concat('character:', $character-style), $styles))
+                then $character-style else $default-character/@w:styleId, ()),
+            trans:chain('paragraph', if (key('style', concat('paragraph:', $paragraph-style), $styles))
+                then $paragraph-style else $default-paragraph/@w:styleId, ()),
             $defaults)"/>
+    </xsl:function>
+
+    <xsl:function name="trans:fonts" as="element(f)*">
+        <xsl:param name="run" as="element(w:r)"/>
+        <xsl:param name="inherited" as="element(w:rPr)*"/>
+        <!-- A path across the sequence would reorder the layers into document order. -->
+        <xsl:variable name="cascade" select="for $props in ($run/w:rPr, $inherited) return $props/w:rFonts"/>
         <xsl:for-each select="$slots">
             <xsl:variable name="slot" select="."/>
             <xsl:variable name="theme" select="if (.='cs') then 'cstheme' else concat(.,'Theme')"/>
@@ -524,6 +503,10 @@
                     else if ($layer/ancestor::w:docDefaults) then 'defaults' else 'direct'}">
                     <xsl:if test="matches($font-name, '^C[0-9]')">
                         <xsl:attribute name="legacy">yes</xsl:attribute>
+                        <xsl:variable name="bold" select="trans:toggle($run, $inherited, if ($slot='cs') then 'bCs' else 'b')"/>
+                        <xsl:variable name="italic" select="trans:toggle($run, $inherited, if ($slot='cs') then 'iCs' else 'i')"/>
+                        <xsl:attribute name="face" select="if ($italic and $bold) then 'bold-italic'
+                            else if ($italic) then 'italic' else if ($bold) then 'bold' else 'regular'"/>
                     </xsl:if>
                     <xsl:if test="$font-definitions/font[@name = $font-name]">
                         <xsl:attribute name="target" select="if (ends-with($font-name,'ST')) then $old-cyrillic-font else $main-font"/>
@@ -557,10 +540,26 @@
         </xsl:if>
     </xsl:function>
 
+    <!-- The three Greek faces use different pairs of slots. There is no
+         supplied bold italic face: do not guess which face Word synthesizes. -->
+    <xsl:function name="trans:greek-quote" as="xs:string?">
+        <xsl:param name="font" as="xs:string"/>
+        <xsl:param name="face" as="xs:string"/>
+        <xsl:param name="char" as="xs:string"/>
+        <xsl:variable name="pair" select="if ($face='regular') then '»¼'
+            else if ($face='bold') then 'º»' else if ($face='italic') then '¼½' else ''"/>
+        <xsl:sequence select="if ($font='C00G' and $face='regular' and $char='½') then '͵'
+            else trans:lookup($pair, '«»', $char)"/>
+    </xsl:function>
+
     <xsl:function name="trans:decode" as="xs:string?">
         <xsl:param name="font" as="element(font)"/>
         <xsl:param name="char" as="xs:string"/>
+        <xsl:param name="face" as="xs:string"/>
         <xsl:variable name="font-code" select="$font/@name"/>
+        <xsl:variable name="script" select="substring($font-code, 4)"/>
+        <xsl:variable name="marks" select="string($font/@marks)"/>
+        <xsl:variable name="below" select="replace($marks, '[^&#x0323;-&#x0328;&#x032C;-&#x0330;]', '')"/>
         <xsl:variable name="override" select="$rules/glyph[@font = $font-code and @from = $char]"/>
         <xsl:choose>
             <xsl:when test="$override">
@@ -574,20 +573,65 @@
                 <xsl:sequence select="$char"/>
             </xsl:when>
             <xsl:when test="$font/@type = 'individual'"/>
-            <xsl:when test="$font/@type = 'greek'">
-                <xsl:variable name="letter" select="trans:lookup($greek-keys, $font/@letters, $char)"/>
-                <xsl:sequence select="if ($letter) then concat($letter, $font/@marks) else ()"/>
+            <xsl:when test="$script='G' and contains('º»¼½', $char)">
+                <xsl:sequence select="trans:greek-quote($font-code, $face, $char)"/>
             </xsl:when>
-            <!-- C00L p. 2 repeats the filler glyph at 190, 221 and 253.
-                 Keep these unresolved without changing other fonts using the Latin rows. -->
-            <xsl:when test="$font-code = 'C00L' and contains('¾Ýý', $char)"/>
+            <xsl:when test="$font-code='C00G' and $char='¿' and starts-with($face,'bold')">
+                <xsl:sequence select="'×'[$face='bold']"/>
+            </xsl:when>
+            <xsl:when test="$font/@type = 'greek'">
+                <!-- Normalize this glyph only, never neighboring text or spacing accents. -->
+                <xsl:variable name="letter" select="trans:lookup($source-table, $greek-table, $char)"/>
+                <xsl:sequence select="if (matches($char,'[A-Za-z]') and $letter)
+                    then normalize-unicode(concat($letter, $marks), 'NFC')
+                    else $letter[matches($char,'[0-9#$&amp;&lt;&gt;¸¹]')]"/>
+            </xsl:when>
+            <!-- Both r slots retain their own lower mark in every accent family.
+                 Only marks above survive: e.g. C22L adds acute, not a second dot. -->
+            <xsl:when test="$script=('L','C','R') and $char=('º','»')">
+                <xsl:variable name="base" select="if ($script='L') then
+                    (if ($char='º') then 'r&#x0325;' else 'ṛ')
+                    else (if ($char='º') then 'р&#x0325;' else 'р&#x0323;')"/>
+                <xsl:sequence select="concat($base, translate($marks, $below, ''))"/>
+            </xsl:when>
+            <!-- Italic O/o with cedilla, not D/d. The attached cedilla is
+                 retained even in the ogonek fonts; neither mark is doubled. -->
+            <xsl:when test="$script='L' and $char=('À','à') and ends-with($face,'italic')">
+                <xsl:sequence select="concat(if ($char='À') then 'O' else 'o', '&#x0327;',
+                    translate($marks, '&#x0327;&#x0328;', ''))"/>
+            </xsl:when>
+            <!-- The Russian italic glyph here is not the V in the other faces. -->
+            <xsl:when test="$font-code='C00R' and $face='italic' and $char='ç'"/>
+            <xsl:when test="$script='L' and $char='ì'">
+                <xsl:sequence select="concat('i&#x032F;', $marks)"/>
+            </xsl:when>
+            <!-- In accent fonts ¾ is a spacing mark, often unrelated to the
+                 family accent. It is neither the C00C period nor a fraction. -->
+            <xsl:when test="$marks and $script=('C','L') and $char='¾'"/>
+            <xsl:when test="$marks and $script=('C','L') and $char=('¸','¹')">
+                <xsl:sequence select="if ($char='¹') then '›'
+                    else if ($script='C' and $face='regular') then concat('‹',$below) else '‹'"/>
+            </xsl:when>
+            <!-- Unlike punctuation around a word, these slots carry the marks. -->
+            <xsl:when test="$marks and $script=('C','L') and matches($char,'[0-9$&amp;&lt;&gt;¯]')">
+                <xsl:sequence select="concat(if ($char='&amp;' and $script='C') then '№'
+                    else if ($char='¯') then '‾' else $char, $marks)"/>
+            </xsl:when>
+            <xsl:when test="$marks and $script='L' and $char=('Ó','ó')">
+                <xsl:sequence select="concat(if ($char='Ó') then '&gt;' else '&lt;', $marks)"/>
+            </xsl:when>
+            <xsl:when test="$font/@type='alphabet' and not(matches($char, '[A-Za-z]'))
+                            and not(contains('#@[\]^&#x60;{|}~', $char))
+                            and not($script='L' and contains('ÀàÈÔôõö', $char))
+                            and not($script='ST' and contains('0123456789$&amp;&lt;&gt;ÕØÛõøû', $char))"/>
             <xsl:otherwise>
                 <xsl:variable name="table" select="if ($font-code = 'C00G') then $greek-table
                     else if (ends-with($font-code, 'L')) then $latin-table
                     else if (ends-with($font-code, 'ST')) then $old-cyrillic-table else $cyrillic-table"/>
                 <xsl:variable name="base" select="trans:lookup($source-table, $table, $char)"/>
                 <xsl:sequence select="if (not($base)) then ()
-                    else if ($font/@marks and matches($base, '\p{L}')) then concat($base, $font/@marks)
+                    else if ($script='L' and $char=('Ô','ô')) then concat($base, translate($marks,'&#x0327;&#x0328;',''))
+                    else if ($marks and matches($base, '\p{L}') and not($script='ST' and $char='1')) then concat($base, $marks)
                     else $base"/>
             </xsl:otherwise>
         </xsl:choose>
@@ -597,8 +641,7 @@
          The trace and the Word output use the same per-character results. -->
     <xsl:template name="inspect">
         <xsl:param name="fonts" as="element(f)*"/>
-        <xsl:variable name="complex-script" select="exists(../w:rPr/*[self::w:cs or self::w:rtl]
-            [not(@w:val=('0','false','off'))])"/>
+        <xsl:param name="complex-script" as="xs:boolean"/>
         <xsl:variable name="characters" as="element(c)*">
             <xsl:for-each select="string-to-codepoints(.)">
                 <xsl:variable name="slot" select="trans:slot(., $complex-script)"/>
@@ -607,7 +650,7 @@
                     $fonts[$slot=('ascii','hAnsi') and @slot=('ascii','hAnsi')])[1]"/>
                 <xsl:variable name="rule" select="$font-definitions/font[@name=$font/@name]"/>
                 <xsl:variable name="value" select="if (not($font/@legacy)) then $char
-                    else if ($rule) then trans:decode($rule, $char) else ()"/>
+                    else if ($rule) then trans:decode($rule, $char, $font/@face) else ()"/>
                 <c slot="{$font/@slot}" in="{$char}" out="{$value}"
                     rule="{if (not($font/@legacy)) then 'ordinary'
                       else if (not($rule)) then 'unknown-font'
@@ -639,7 +682,13 @@
         <xsl:document>
             <report source-sha256="{$source-sha256}" converter-revision="{$converter-revision}" part="{$part-name}">
                 <xsl:for-each select="//w:r">
-                    <xsl:variable name="fonts" select="trans:fonts(.)"/>
+                    <xsl:variable name="inherited" select="trans:inherited(.)"/>
+                    <xsl:variable name="fonts" select="trans:fonts(., $inherited)"/>
+                    <!-- cs and rtl are on/off properties, not toggles. -->
+                    <xsl:variable name="properties" select="(w:rPr, $inherited)"/>
+                    <xsl:variable name="complex-script" select="exists((
+                        $properties[w:cs][1]/w:cs, $properties[w:rtl][1]/w:rtl
+                        )[not(@w:val=('0','false','off'))])"/>
                     <!-- Symbol codes have their own font. Field instructions are not prose.
                          Keep the entire run intact if it needs either kind of review. -->
                     <xsl:variable name="issues" as="element(issue)*">
@@ -658,6 +707,7 @@
                             <xsl:for-each select="w:t | w:delText">
                                 <xsl:call-template name="inspect">
                                     <xsl:with-param name="fonts" select="$fonts"/>
+                                    <xsl:with-param name="complex-script" select="$complex-script"/>
                                 </xsl:call-template>
                             </xsl:for-each>
                         </xsl:if>
@@ -674,6 +724,9 @@
     </xsl:variable>
 
     <xsl:template match="/">
+        <xsl:if test="not(normalize-space($old-cyrillic-font)) or matches($old-cyrillic-font, '^C[0-9]')">
+            <xsl:message terminate="yes">Expected a non-legacy Old Cyrillic output font.</xsl:message>
+        </xsl:if>
         <xsl:call-template name="validate-mappings"/>
         <xsl:if test="$report-uri">
             <xsl:result-document href="{$report-uri}">

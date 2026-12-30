@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the stand-alone XSLT with synthetic WordprocessingML, without private fixtures."""
 import csv
+import json
 import subprocess
 import sys
 import zipfile
@@ -132,9 +133,24 @@ class GlyphTests(unittest.TestCase):
             ("C00G", "ÇÈÉÊËÌ", "\u1fdd\u1fcd\u1fce\u1fde\u1fcf\u1fdf"),
             ("C00G", "ÍÎÏäè", "\u0385\u1ffe\u1ffdϘ϶"),
             # The shared rows must never substitute dictionary-specific editorial symbols.
-            ("C00R", "#$&", "#$&"), ("C01C", "#$&", "#$&"), ("C01L", "#$&", "#$&"),
-            # Base-only readings must not change similarly keyed accent glyphs.
-            ("C01ST", "z", "ꙁ\u0303"), ("C02L", "ô", "ș\u0301"),
+            ("C00R", "#$&", "#$№"), ("C01C", "#$&", "#$̀№̀"), ("C01L", "#$&", "#$̀&̀"),
+            ("C01L", "8Óó", "8̀>̀<̀"), ("C01ST", "012345", "·˜჻⁖⁘⸭"),
+            ("C11C", "¸¹", "‹̣›"), ("C01G", "1¸¹", "1‹›"),
+            # Supplied TrueType faces: preserve distinct bases under the family marks.
+            ("C00R", "&¸¹º»œŒ", "№‹›р\u0325р\u0323«»"),
+            ("C01ST", "8zZ9ÕØÛ", "З̃з̃Ꙁ̃ꙁ̃Ѻ̃Ꙃ̃Ѳ̃"), ("C02L", "ô", "ş\u0301"),
+            ("C10ST", "a9", "а\u0313\u0300ꙁ\u0313\u0300"),
+            ("C01L", "º»", "r\u0325\u0300ṛ\u0300"),
+            ("C11L", "º»r", "r\u0325ṛr\u0323"), ("C15L", "º»", "r\u0325ṛ"),
+            ("C22L", "º»", "r\u0325\u0301ṛ\u0301"), ("C05L", "göõÈ", "ḡɡ̄ɑ̄Ŋ̄"),
+            ("C01C", "º»", "р\u0325\u0300р\u0323\u0300"),
+            ("C11C", "º»", "р\u0325р\u0323"),
+            ("C22G", "aiu", "ᾰῐῠ"), ("C01G", "vVJ", "ᾀᾐᾠ"),
+            ("C03G", "vVJ", "ᾄᾔᾤ"), ("C09G", "U", "Υ\u0313\u0342"),
+            ("C21G", "aebP", "α̣ε̣β̣Π̣"), ("C23G", "aebP", "α̥ε̥β̥Π̥"),
+            ("C27L", "h", "h\u035b"), ("C35C", "i", "и\u0306\u0301"),
+            ("C58C", "r", "р\u0324"), ("C67L", "o", "o\u0325\u0304\u0306"),
+            ("C72L", "a", "a\u0330"), ("C79C", "K", "К\u0325\u030d"),
             ("C02C", "›", "і́"), ("C00C", "aØ?", "ат?"), ("C00L", "Î", "ϑ"),
             ("C00L", "ƒ„", "ƒ„"), ("C00C", "ƒ„", "ƒ„"), ("C00R", "ƒ„", "ƒ„"),
             ("C00ST", "ƒ„", "ꙿ„"), ("C01ST", "„", "„"), ("C00G", "ƒ„‰", "ƒ„["),
@@ -175,6 +191,133 @@ class GlyphTests(unittest.TestCase):
                          ["г", "\u03c1\u0311", "дан", "obel", "\u0438\u0328\u0311"])
         self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
 
+    def test_full_alphabets_and_fixed_lower_marks(self):
+        keys = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+        cyrillic = "АБЦДЕФГХИЈКЛМНОПЉРСТУВЊЏЏЗабцдефгхијклмнопљрстувњџџз"
+        examples = {
+            "C37C": "\u0323\u0302", "C37L": "\u0323\u0302", "C38L": "\u0323\u0311",
+            "C51C": "\u0323\u0304", "C53C": "\u0323\u0303", "C55C": "\u0328\u0311",
+            "C56C": "\u0328\u0304", "C65L": "\u0307\u0301", "C66L": "\u0304\u0303",
+            "C70L": "\u0328\u030b",
+        }
+        for font in examples:
+            run(self.p, font, keys)
+            run(self.p, font, *keys)
+        # Check all the originally supported accents, not just acute and grave.
+        upper = [
+            "\u0300", "\u0301", "\u030f", "\u0311", "\u0304", "\u030c", "\u030d", "\u0302",
+            "\u0306", "\u0307", "", "\u0308", "", "\u0303", "", "", "", "\u030a",
+            "\u0304\u0301", "\u0304\u0300", "", "\u0301", "\u0301", "\u0301", "",
+            "\u0308\u0301", "\u035b", "\u0304\u0306", "\u0301", "\u030d", "\u0304\u0304",
+            "\u030b", "\u0313\u0301", "\u0307\u0303",
+        ]
+        for n in range(1, len(upper) + 1):
+            run(self.p, f"C{n:02}L", "º", "»", "g", "ö")
+        for n in range(1, 11):
+            run(self.p, f"C{n:02}ST", *"8zZ9ÕØÛ")
+        out = self.transform(strict=True)
+        rows = iter(out.iter(W+"r"))
+        for font, marks in examples.items():
+            letters = cyrillic if font.endswith("C") else keys
+            expected = [c + marks for c in letters]
+            with self.subTest(font=font):
+                self.assertEqual(text(next(rows)), "".join(expected))
+                self.assertEqual([t.text for t in next(rows).findall(W+"t")], expected)
+        for n, marks in enumerate(upper, 1):
+            ring, dot, g, script_g = [t.text for t in next(rows).findall(W+"t")]
+            with self.subTest(number=n):
+                self.assertEqual((ring, dot), ("r\u0325"+marks, "ṛ"+marks))
+                self.assertTrue(g.startswith("g"))
+                self.assertEqual(script_g, "ɡ"+g[1:])
+        for marks in ["\u0303", "\u0313", "\u030f", "\u0311", "\u0314", "\u0300",
+                      "\u0301", "\u0313\u0301", "\u0483", "\u0313\u0300"]:
+            row = next(rows)
+            self.assertEqual(fonts(row)["hAnsi"], "Monomakh")
+            self.assertEqual([t.text for t in row.findall(W+"t")], [c+marks for c in "ЗзꙀꙁѺꙂѲ"])
+
+    def test_face_specific_slots(self):
+        cases = [
+            ("C00G", (), "»¼½¿", "«»͵˚"),
+            ("C00G", ("b",), "º»¿", "«»×"),
+            ("C00G", ("i",), "¼½", "«»"),
+            ("C01G", ("b",), "ºa»", "«ἀ»"),
+            ("C23G", ("i",), "¼a½", "«α̥»"),
+            ("C00L", (), "Àà", "Dd"),
+            ("C00L", ("i",), "Àà", "O̧o̧"),
+            ("C00L", ("b", "i"), "Àà", "O̧o̧"),
+            ("C02L", ("i",), "Àà", "Ó̧ó̧"),
+            ("C16L", ("i",), "Àà", "O̧o̧"),
+        ]
+        for font, flags, raw, expected in cases:
+            for node in (run(self.p, font, raw), run(self.p, font, *raw)):
+                for flag in flags:
+                    ET.SubElement(node.find(W+"rPr"), W+flag)
+        out = self.transform(strict=True)
+        rows = iter(out.iter(W+"r"))
+        for font, flags, raw, expected in cases:
+            with self.subTest(font=font, flags=flags):
+                self.assertEqual([text(next(rows)), text(next(rows))], [expected, expected])
+        self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
+        # No bold italic Greek face exists. Keep the whole run, including plausible letters.
+        unknown = run(self.p, "C00G", "A»")
+        for flag in ("b", "i"):
+            ET.SubElement(unknown.find(W+"rPr"), W+flag)
+        self.assertEqual(same_tree(list(self.transform().iter(W+"r"))[-1]), same_tree(unknown))
+        self.transform(strict=True, blocked=True)
+
+    def test_inherited_faces_and_direct_overrides(self):
+        styles = ET.SubElement(self.doc, W+"styles")
+        defaults = ET.SubElement(ET.SubElement(ET.SubElement(styles, W+"docDefaults"),
+                                               W+"rPrDefault"), W+"rPr")
+        ET.SubElement(defaults, W+"b")
+        ET.SubElement(defaults, W+"rFonts", {W+"hAnsi": "C00G"})
+        for name, kind, base, flag in [
+                ("Plain", "paragraph", None, "b"), ("Child", "paragraph", "Plain", None),
+                ("Italic", "character", None, "i"), ("Derived", "character", "Italic", None),
+                ("Twice", "character", "Italic", "i")]:
+            style = ET.SubElement(styles, W+"style", {W+"styleId": name, W+"type": kind})
+            if base:
+                ET.SubElement(style, W+"basedOn", {W+"val": base})
+            if flag:
+                ET.SubElement(ET.SubElement(style, W+"rPr"), W+flag)
+        run(self.p, None, "»")
+        p = ET.SubElement(self.doc.find(W+"body"), W+"p")
+        ET.SubElement(ET.SubElement(p, W+"pPr"), W+"pStyle", {W+"val": "Child"})
+        run(p, None, "»")
+        for style, raw, off in [("Derived", "¼", None), ("Twice", "¼", None),
+                                ("Derived", "¼", "false"), ("Derived", "¼", "0"),
+                                ("Derived", "¼", "off")]:
+            props = run(p, None, raw).find(W+"rPr")
+            ET.SubElement(props, W+"rStyle", {W+"val": style})
+            if off:
+                ET.SubElement(props, W+"i", {W+"val": off})
+        complex_props = run(p, {"cs": "C00L"}, "à").find(W+"rPr")
+        ET.SubElement(complex_props, W+"iCs")
+        ET.SubElement(complex_props, W+"cs")
+        out = self.transform(strict=True)
+        self.assertEqual([text(r) for r in out.iter(W+"r")], ["»", "«", "«", "»", "»", "»", "»", "o̧"])
+        self.assertEqual([r.find("f").get("face") for r in self.report][:4],
+                         ["bold", "regular", "italic", "regular"])
+        self.assertEqual(same_tree(styles), same_tree(out.find(W+"styles")))
+
+    def test_default_styles_and_complex_script_faces(self):
+        styles = ET.SubElement(self.doc, W+"styles")
+        for kind, name, prop in [("character", "Emphasis", "i"), ("paragraph", "Para", "iCs")]:
+            style = ET.SubElement(styles, W+"style", {W+"type": kind, W+"styleId": name, W+"default": "1"})
+            props = ET.SubElement(style, W+"rPr")
+            ET.SubElement(props, W+prop)
+            if kind == "paragraph":
+                ET.SubElement(props, W+"cs")
+                ET.SubElement(props, W+"rFonts", {W+"cs": "C00L", W+"hAnsi": "C00G"})
+        run(self.p, None, "à")
+        props = run(self.p, None, "¼").find(W+"rPr")
+        ET.SubElement(props, W+"cs", {W+"val": "0"})
+        props = run(self.p, None, "à").find(W+"rPr")
+        ET.SubElement(props, W+"iCs", {W+"val": "off"})
+        out = self.transform(strict=True)
+        self.assertEqual([text(r) for r in out.iter(W+"r")], ["o̧", "«", "d"])
+        self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
+
     def test_c00l_family_glyphs(self):
         raw = "ęį\ue001\ue003\ue004\ue005\ue006\ue007\ue008\ue009"
         expected = ["ę̃", "į̃", "ę̀", "ą̃", "ę̂", "ė̃", "ǯ́", "ö̀", "ų̃", "ȩ̃"]
@@ -201,7 +344,9 @@ class GlyphTests(unittest.TestCase):
     def test_review_is_atomic_and_strict_blocks(self):
         cases = [
             ("C00L", "\ue002"), ("C00C", "\ue001"), ("C99C", "k"),
-            ("C09G", "U"), ("C22G", "a"), ("C65L", "x"), ("C02L-Italic", "s"),
+            ("C24G", "U"), ("C22G", "å"), ("C65L", "Ê"), ("C02L-Italic", "s"),
+            ("C42C", "i"), ("C64C", "e"), ("C00G", "»"), ("C00R", "ç"),
+            ("C01L", "¾"), ("C01C", "¾"), ("C00SM", "a"), ("C00heb", "a"),
             ("C01L", "Ê"), ("C02L", "Ê"),
             # C00L repeats the filler at 190, 221 and 253. Other scripts use these slots.
             ("C00L", "¾"), ("C00L", "Ý"), ("C00L", "ý"),
@@ -259,6 +404,39 @@ class GlyphTests(unittest.TestCase):
         self.assertEqual(fonts(rows[4])["eastAsia"], "SimSun")
         self.assertEqual(fonts(rows[4])["cs"], "Arabic Typesetting")
         self.assertEqual(same_tree(result), same_tree(self.transform(result)))
+
+    def test_docx_style_part_trace_and_old_cyrillic_override(self):
+        source = self.root / "styles.docx"
+        styles = ET.Element(W+"styles")
+        parent = ET.SubElement(styles, W+"style", {W+"type": "character", W+"styleId": "Parent"})
+        props = ET.SubElement(parent, W+"rPr")
+        ET.SubElement(props, W+"rFonts", {W+"ascii": "C00G", W+"hAnsi": "C00G"})
+        ET.SubElement(props, W+"b")
+        child = ET.SubElement(styles, W+"style", {W+"type": "character", W+"styleId": "Child"})
+        ET.SubElement(child, W+"basedOn", {W+"val": "Parent"})
+        node = run(self.p, None, "º»")
+        ET.SubElement(node.find(W+"rPr"), W+"rStyle", {W+"val": "Child"})
+        run(self.p, "C01ST", "z9ÕØÛ")
+        run(self.p, "C05L", "gö")
+        run(self.p, "C11L", "º»")
+        with zipfile.ZipFile(source, "w") as package:
+            package.writestr("word/styles.xml", ET.tostring(styles))
+            package.writestr("word/document.xml", ET.tostring(self.doc))
+        dest = self.root / "verified"
+        result = subprocess.run([sys.executable, str(XSL.parent/"tools"/"convert_docx.py"),
+                                 str(source), str(dest), "--verify", "--old-cyrillic-font", "Bukyvede"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["old_cyrillic_font"], "Bukyvede")
+        with zipfile.ZipFile(dest / "styles.unicode.docx") as package:
+            self.assertEqual(package.read("word/styles.xml"), ET.tostring(styles))
+            rows = list(ET.fromstring(package.read("word/document.xml")).iter(W+"r"))
+            self.assertEqual([text(r) for r in rows], ["«»", "з̃ꙁ̃Ѻ̃Ꙃ̃Ѳ̃", "ḡɡ̄", "r̥ṛ"])
+            self.assertEqual(fonts(rows[1]), {"ascii": "Bukyvede", "hAnsi": "Bukyvede"})
+        with (dest/"spans.tsv").open(encoding="utf-8", newline="") as f:
+            first = next(csv.DictReader(f, delimiter="\t"))
+            self.assertEqual((first["face"], first["origin"], first["output"]),
+                             ("bold", "character:Parent", "«»"))
 
     def test_docx_freezes_unresolved_runs_and_gates_delivery(self):
         tool = XSL.parent / "tools" / "convert_docx.py"
@@ -343,14 +521,14 @@ class GlyphTests(unittest.TestCase):
         sheet = self.root / "bad.xsl"
         original = XSL.read_text(encoding="utf-8")
         defects = {
-            "Unaligned character table": original.replace("ἆ?ἦ", "ἆἦ"),
+            "Unaligned character table": original.replace("ЖАБЦДЕФГХИЈКЛМНО", "АБЦДЕФГХИЈКЛМНО"),
             # Two length errors cancel when only the assembled table is checked.
-            "Incorrect width": original.replace("ȚŰ＞Ș", "Ű＞Ș").replace("Ý€Ld", "Ý€Lda"),
+            "Incorrect width": original.replace("ȚŰ&gt;Ş", "Ű&gt;Ş").replace("?€Ld", "?€Lda"),
             "Incorrect columns": original.replace("<latin>ß</latin>", ""),
             "Invalid slot numbers": original.replace('start="130" end="140"', 'start="116" end="126"'),
             "Duplicate source": original.replace("‚ƒ„…†‡", "‚„„…†‡"),
-            "Duplicate glyph": original.replace("</rules>", '<glyph font="C00ST" from="ÿ" to="X"/></rules>'),
-            "Invalid glyph": original.replace('from="ÿ" to="ѯ"', 'from="ÿ" to="?"'),
+            "Duplicate glyph": original.replace("</rules>", '<glyph font="C00ST" from="±" to="X"/></rules>'),
+            "Invalid glyph": original.replace('from="±" to="ф"', 'from="±" to="?"'),
             "Invalid or duplicate font": original.replace('codes="C01ST"', 'codes="C01ST C00C"'),
             "Invalid combining marks": original.replace('codes="C01ST" marks="', 'codes="C01ST" marks="x'),
         }

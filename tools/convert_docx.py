@@ -16,7 +16,7 @@ from pathlib import Path
 XSL = Path(__file__).resolve().parents[1] / "dedavorifikator.xsl"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 FIELDS = ("part", "paragraph", "run", "text_node", "start", "end", "status", "slot",
-          "font", "origin", "rule", "input", "output", "input_codes", "output_codes", "context", "element")
+          "font", "origin", "rule", "input", "output", "input_codes", "output_codes", "context", "element", "face")
 
 
 def digest(path):
@@ -80,7 +80,7 @@ def audit(part, source, result, report, spans, issues, totals):
                 points = "" if element == "sym" else codes(value)
                 row = [part, paragraphs.get(run, ""), i, "", "", "", status, "",
                        issue.get("font"), "", issue.get("rule"), value, value, points,
-                       points, context, element]
+                       points, context, element, ""]
                 spans.writerow(row)
                 issues.writerow(row)
         for j, (a, b) in enumerate(zip(old, new), 1):
@@ -110,7 +110,7 @@ def audit(part, source, result, report, spans, issues, totals):
                     rule += "+indentation"
                 row = [part, paragraphs.get(run, ""), i, j, pos, pos+len(before), status,
                        slot, font.get("name", ""), font.get("origin", ""), rule, before,
-                       value, codes(before), codes(value), context, t.get("element")]
+                       value, codes(before), codes(value), context, t.get("element"), font.get("face", "")]
                 spans.writerow(row)
                 if rule.startswith("unknown-"):
                     issues.writerow(row)
@@ -122,8 +122,10 @@ def audit(part, source, result, report, spans, issues, totals):
             require(pos == len(raw) and actual == predicted, f"{where}: trace disagrees with output")
 
 
-def convert(source, dest, review=False, verify=False):
+def convert(source, dest, review=False, verify=False, old_cyrillic_font=None):
     source, dest = source.resolve(), dest.resolve()
+    if old_cyrillic_font is not None:
+        require(bool(old_cyrillic_font.strip()), "Expected an Old Cyrillic font name")
     require(source.suffix.lower() == ".docx", "Expected an original .docx file")
     sha, revision = digest(source), digest(XSL)
     totals, parts = collections.Counter(), []
@@ -156,6 +158,8 @@ def convert(source, dest, review=False, verify=False):
                         f"converter-revision={revision}"]
                 if styles.exists():
                     args.append(f"styles-uri={styles.as_uri()}")
+                if old_cyrillic_font is not None:
+                    args.append(f"old-cyrillic-font={old_cyrillic_font}")
                 # Always produce a temporary review copy. Gate the actual DOCX after auditing all parts.
                 subprocess.run(args + [f"-s:{inp}", f"-o:{out}", f"report-uri={trace.as_uri()}"], check=True)
                 result = ET.parse(out).getroot()
@@ -173,6 +177,8 @@ def convert(source, dest, review=False, verify=False):
                    "parts": parts, "runs": sum(totals[s] for s in ("ordinary", "converted", "unresolved")),
                    **totals, "unresolved": totals["unresolved"], "second_pass_verified": verify,
                    "status": "blocked" if blocked else ("review" if review else "complete")}
+        if old_cyrillic_font is not None:
+            summary["old_cyrillic_font"] = old_cyrillic_font
         if not blocked:
             target = dest / (source.stem + (".review.docx" if review else ".unicode.docx"))
             staged = temp / "copy.docx"
@@ -196,8 +202,9 @@ def main():
     parser.add_argument("directory", type=Path, help="New directory for output and reports")
     parser.add_argument("--review", action="store_true", help="Allow a copy containing original unresolved runs")
     parser.add_argument("--verify", action="store_true", help="Require a second pass to give the same XML")
+    parser.add_argument("--old-cyrillic-font", help="Override the stylesheet's Old Cyrillic output font")
     args = parser.parse_args()
-    summary = convert(args.source, args.directory, args.review, args.verify)
+    summary = convert(args.source, args.directory, args.review, args.verify, args.old_cyrillic_font)
     print(json.dumps(summary, indent=2))
     return 2 if summary["status"] == "blocked" else 0
 
