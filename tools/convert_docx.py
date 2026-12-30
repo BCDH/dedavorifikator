@@ -16,7 +16,8 @@ from pathlib import Path
 XSL = Path(__file__).resolve().parents[1] / "dedavorifikator.xsl"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 FIELDS = ("part", "paragraph", "run", "text_node", "start", "end", "status", "slot",
-          "font", "origin", "rule", "input", "output", "input_codes", "output_codes", "context", "element", "face")
+          "font", "origin", "rule", "input", "output", "input_codes", "output_codes", "context", "element", "face",
+          "mapping")
 
 
 def digest(path):
@@ -80,7 +81,7 @@ def audit(part, source, result, report, spans, issues, totals):
                 points = "" if element == "sym" else codes(value)
                 row = [part, paragraphs.get(run, ""), i, "", "", "", status, "",
                        issue.get("font"), "", issue.get("rule"), value, value, points,
-                       points, context, element, ""]
+                       points, context, element, "", ""]
                 spans.writerow(row)
                 issues.writerow(row)
         for j, (a, b) in enumerate(zip(old, new), 1):
@@ -110,7 +111,8 @@ def audit(part, source, result, report, spans, issues, totals):
                     rule += "+indentation"
                 row = [part, paragraphs.get(run, ""), i, j, pos, pos+len(before), status,
                        slot, font.get("name", ""), font.get("origin", ""), rule, before,
-                       value, codes(before), codes(value), context, t.get("element"), font.get("face", "")]
+                       value, codes(before), codes(value), context, t.get("element"), font.get("face", ""),
+                       span.get("mapping")]
                 spans.writerow(row)
                 if rule.startswith("unknown-"):
                     issues.writerow(row)

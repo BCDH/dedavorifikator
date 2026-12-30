@@ -235,6 +235,72 @@ class GlyphTests(unittest.TestCase):
             self.assertEqual(fonts(row)["hAnsi"], "Monomakh")
             self.assertEqual([t.text for t in row.findall(W+"t")], [c+marks for c in "ЗзꙀꙁѺꙂѲ"])
 
+    def test_verified_shared_slots(self):
+        # Independent readings: letters carry family marks; adjacent signs need not.
+        cases = [
+            ("C00G", "Ýý?", "Ϲϲ?"), ("C01G", "ªÁÃ", "---‒́⏑́"),
+            ("C01G", "ÐÑÒÓÔäŸ", "⇔⇐⇑⇒⇓Ϙ̓ϕ̓"), ("C21G", "ÛÜé", "∝∂̣∀̣"),
+            ("C01G", "¾ˇ˛", "\u1fbf\u1fef¨"), ("C17G", "¾", "˘"),
+            ("C12G", "¾", "\u0385"), ("C18G", "¾", "¯́"),
+            ("C01L", "a¾", "àˋ"), ("C02C", "a¾", "а́ˊ"),
+            ("C05L", "¾˙", "¯¯"), ("C19C", "¾", "¯́"), ("C16L", "¾", "¸"),
+            ("C37C", "Á×¼½", "Ы̣̂×̣̂«»"),
+            ("C35L", "Ùæ¥«", "ʃ̆́œ̆́{}"), ("C37L", "∙·ƒ", "·̣̂·̣̂ƒ̣̂"),
+            ("C01C", "∙·", "·̀·̀"), ("C01L", "ƒ†", "ƒ†̀"),
+            ("C10ST", "¬±∙", "ᲅ̓̀ф̓̀Н̓̀"), ("C09ST", "¥«º", "⟨⟩(sic)"),
+            ("C01ST", "®¶´µ¼ç÷", "\u0303\u0303\u0483\u0483\u0487\u0308\u0483"),
+        ]
+        for family, raw, value in cases:
+            run(self.p, family, raw)
+            run(self.p, family, *raw)
+        for n in range(11):
+            for flags in ((), ("b",), ("i",), ("b", "i")):
+                node = run(self.p, f"C{n:02}ST", "¥º«")
+                for flag in flags:
+                    ET.SubElement(node.find(W+"rPr"), W+flag)
+        out = self.transform(strict=True)
+        rows = iter(out.iter(W+"r"))
+        for family, raw, expected in cases:
+            with self.subTest(font=family, raw=raw):
+                self.assertEqual([text(next(rows)), text(next(rows))], [expected]*2)
+        self.assertEqual([text(row) for row in rows], ["⟨(sic)⟩"]*44)
+        self.assertEqual(same_tree(out), same_tree(self.transform(out, strict=True)))
+
+    def test_symbol_only_families_never_fall_through_to_letters(self):
+        cases = [("C00SM", "º2", "[sic]½"), ("C00Sdod", "#&", "≠№"),
+                 ("C00gla", "&0", "÷0"), ("C00heb", "0239", "0239"),
+                 ("C42C", "¥¼½", "{«»"), ("C64C", "¬Þ", "¬€"),
+                 ("C24G", "»¼Á", "«»‒́")]
+        for family, raw, expected in cases:
+            run(self.p, family, raw)
+        converted = self.transform(strict=True)
+        rows = list(converted.iter(W+"r"))
+        self.assertEqual([text(r) for r in rows], [case[2] for case in cases])
+        self.assertEqual([fonts(r)["ascii"] for r in rows], ["Monomakh"]*2 + ["Cambria"]*5)
+        for family, raw, _ in cases:
+            run(self.p, family, raw+"a")
+        before = list(self.doc.iter(W+"r"))[len(cases):]
+        after = list(self.transform().iter(W+"r"))[len(cases):]
+        self.assertEqual(list(map(same_tree, before)), list(map(same_tree, after)))
+        self.transform(strict=True, blocked=True)
+
+    def test_mapping_states_and_literal_question_mark(self):
+        run(self.p, "C00L", "aÐÊÀ?")
+        run(self.p, "C00G", "»")
+        run(self.p, "C37L", "¾")
+        run(self.p, "C00ST", "º?")
+        out = self.transform()
+        rows = list(out.iter(W+"r"))
+        self.assertEqual([text(r) for r in rows], ["aÐÊÀ?", "«", "¾", "(sic)?"])
+        self.assertEqual([r.get("status") for r in self.report],
+                         ["unresolved", "converted", "unresolved", "converted"])
+        self.assertEqual([(s.get("in"), s.get("mapping")) for s in self.report[0].iter("span")],
+                         [("a", "mapped"), ("Ð", "unassigned"), ("Ê", "unidentified"),
+                          ("À", "context-dependent"), ("?", "mapped")])
+        for i in (1, 2):
+            self.assertEqual(self.report[i].find("t/span").get("mapping"), "context-dependent")
+        self.transform(strict=True, blocked=True)
+
     def test_face_specific_slots(self):
         cases = [
             ("C00G", (), "»¼½¿", "«»͵˚"),
@@ -346,11 +412,11 @@ class GlyphTests(unittest.TestCase):
             ("C00L", "\ue002"), ("C00C", "\ue001"), ("C99C", "k"),
             ("C24G", "U"), ("C22G", "å"), ("C65L", "Ê"), ("C02L-Italic", "s"),
             ("C42C", "i"), ("C64C", "e"), ("C00G", "»"), ("C00R", "ç"),
-            ("C01L", "¾"), ("C01C", "¾"), ("C00SM", "a"), ("C00heb", "a"),
+            ("C37L", "¾"), ("C44C", "¾"), ("C00SM", "a"), ("C00heb", "a"),
             ("C01L", "Ê"), ("C02L", "Ê"),
-            # C00L repeats the filler at 190, 221 and 253. Other scripts use these slots.
+            # These positions are absent in the supplied C00L faces.
             ("C00L", "¾"), ("C00L", "Ý"), ("C00L", "ý"),
-            ("C00G", "ý"),
+            ("C00G", "ÿ"),
             # Eight unidentified chart slots must still trigger review.
             ("C00C", "Ÿ"), ("C00L", "Ê"), ("C00G", "å"),
             ("C00ST", "£"), ("C00ST", "¤"), ("C00ST", "²"), ("C00ST", "³"), ("C00ST", "ß"),
@@ -463,6 +529,7 @@ class GlyphTests(unittest.TestCase):
             with (dest / "review.tsv").open(encoding="utf-8", newline="") as f:
                 issue, = csv.DictReader(f, delimiter="\t")
                 self.assertEqual((issue["run"], issue["start"], issue["input_codes"]), ("3", "1", "U+E002"))
+                self.assertEqual(issue["mapping"], "unidentified")
             if mode == "strict":
                 self.assertEqual(list(dest.glob("*.docx")), [])
             else:
@@ -521,20 +588,22 @@ class GlyphTests(unittest.TestCase):
         sheet = self.root / "bad.xsl"
         original = XSL.read_text(encoding="utf-8")
         defects = {
-            "Unaligned character table": original.replace("ЖАБЦДЕФГХИЈКЛМНО", "АБЦДЕФГХИЈКЛМНО"),
+            "Unaligned character table": original.replace("Ж А Б Ц Д Е Ф Г Х И Ј К Л М Н О", "А Б Ц Д Е Ф Г Х И Ј К Л М Н О"),
+            "Invalid cell": original.replace("Ѿ ѿ ⟩", "Ѿ ? ⟩"),
+            "Invalid spacing sign": original.replace('spacing="ˋ"', 'spacing="?"'),
             # Two length errors cancel when only the assembled table is checked.
-            "Incorrect width": original.replace("ȚŰ&gt;Ş", "Ű&gt;Ş").replace("?€Ld", "?€Lda"),
+            "Incorrect width": original.replace("Ț Ű &gt; Ş", "Ű &gt; Ş").replace("€ L d", "€ L d a"),
             "Incorrect columns": original.replace("<latin>ß</latin>", ""),
             "Invalid slot numbers": original.replace('start="130" end="140"', 'start="116" end="126"'),
             "Duplicate source": original.replace("‚ƒ„…†‡", "‚„„…†‡"),
-            "Duplicate glyph": original.replace("</rules>", '<glyph font="C00ST" from="±" to="X"/></rules>'),
-            "Invalid glyph": original.replace('from="±" to="ф"', 'from="±" to="?"'),
+            "Duplicate glyph": original.replace("</rules>", '<glyph font="C00R" from="œ" to="X"/></rules>'),
+            "Invalid glyph": original.replace('from="œ" to="«"', 'from="œ" to="?"'),
             "Invalid or duplicate font": original.replace('codes="C01ST"', 'codes="C01ST C00C"'),
             "Invalid combining marks": original.replace('codes="C01ST" marks="', 'codes="C01ST" marks="x'),
         }
         for error, content in defects.items():
             with self.subTest(error=error):
-                self.assertNotEqual(original, content)
+                self.assertTrue(original != content, f"Mutation did not change the table: {error}")
                 sheet.write_text(content, encoding="utf-8")
                 message = self.transform(blocked=True, sheet=sheet)
                 self.assertIn("Invalid legacy conversion table", message)
